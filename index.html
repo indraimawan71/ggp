@@ -166,6 +166,14 @@
                             <i class="fa-solid fa-plus-circle"></i>
                             <span>Kas Masuk</span>
                         </button>
+                        <button id="header-btn-saldo-awal" onclick="openSaldoAwalModal()" class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-piggy-bank"></i>
+                            <span>Saldo Awal</span>
+                        </button>
+                        <button id="header-btn-bayar-lampau" onclick="openBayarLampauModal()" class="hidden bg-indigo-500 hover:bg-indigo-600 active:scale-95 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>Bayar Lampau</span>
+                        </button>
 
                         <!-- Status Koneksi Supabase Cloud -->
                         <button onclick="openSupabaseModal()" id="header-supabase-badge" class="hidden bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl transition items-center gap-1.5 cursor-pointer" title="Pengaturan Koneksi Database Supabase & Deploy Vercel">
@@ -593,9 +601,12 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div>
                         <h3 class="text-lg font-bold text-slate-800">Checklist Pembayaran Iuran Warga (Blok B & Blok C)</h3>
-                        <p class="text-xs text-slate-500">Centang beberapa rumah atau klik <strong>Set Bayar Kolektif / Semua</strong> untuk mencatat pembayaran sekaligus</p>
+                        <p class="text-xs text-slate-500">Centang beberapa rumah atau klik <strong>Set Bayar Kolektif / Semua</strong> atau <strong>Input Pembayaran Lampau (2024+)</strong></p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                        <button id="btn-input-bayar-lampau" onclick="openBayarLampauModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Input Pembayaran Lampau
+                        </button>
                         <button id="btn-set-bayar-kolektif" onclick="openBayarKolektifModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-check-double"></i> Set Bayar Semua / Beberapa
                         </button>
@@ -663,6 +674,12 @@
                         <p class="text-xs text-slate-500">Pencatatan terpisah antara Kas Bapak-bapak dan Kas Ibu-ibu beserta Pos Anggaran</p>
                     </div>
                     <div id="keuangan-admin-actions" class="flex flex-wrap items-center gap-2">
+                        <button onclick="openSaldoAwalModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-piggy-bank"></i> + Input Saldo Awal
+                        </button>
+                        <button onclick="openBayarLampauModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-clock-rotate-left"></i> + Pembayaran Lampau
+                        </button>
                         <button onclick="openTransaksiModal('Pengeluaran')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-minus-circle"></i> + Tambah Biaya
                         </button>
@@ -744,10 +761,8 @@
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
                     <div>
-                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-users-gear text-blue-600"></i> Susunan Pengurus RT 02 Aktif
-                        </h3>
-                        <p class="text-xs text-slate-500">Nama Ketua RT aktif otomatis tersinkron ke dalam formulir Surat Pengantar RT.</p>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ketua RT 02 / RW 10 (Otomatis dari Pengurus Aktif)</label>
+                        <input type="text" id="surat-ketua" oninput="updateSuratPreview()" placeholder="Belum tersetting di menu Pengurus RT..." value="" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                     <span id="pengurus-aktif-count" class="text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl self-start sm:self-center">0 Pengurus</span>
                 </div>
@@ -1497,7 +1512,7 @@
                                 <p>Kedungrejo, <span id="prev-tanggal">-</span></p>
                                 <p class="font-semibold">Ketua RT 02 / RW 10</p>
                                 <div class="h-16"></div>
-                                <p id="prev-ketua" class="font-bold underline">Bpk. H. Ahmad Fauzi, S.T.</p>
+                                <p id="prev-ketua" class="font-bold underline min-h-[1.25rem]"></p>
                             </div>
                         </div>
                     </div>
@@ -2441,6 +2456,168 @@ with check (true);</pre>
     </div>
 
     <!-- ==========================================
+         MODAL 14: INPUT SALDO AWAL KAS / POS TARIF (MULAI 2024)
+    =========================================== -->
+    <div id="modal-saldo-awal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-piggy-bank text-amber-500"></i> Input Saldo Awal Kas RT 02
+                    </h3>
+                    <p class="text-xs text-slate-500">Catat saldo awal pembukuan (misal per Januari 2024) untuk masing-masing kantong kas atau pos tarif</p>
+                </div>
+                <button onclick="closeSaldoAwalModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="form-saldo-awal" onsubmit="saveSaldoAwal(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Saldo Awal Pembukuan *</label>
+                    <input type="date" id="sa-tanggal" required value="2024-01-01" class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pos Anggaran / Jenis Tarif *</label>
+                    <select id="sa-pos" onchange="onSaldoAwalPosChange()" class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50 font-semibold"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kantong Kas Pengelola *</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer text-xs font-semibold">
+                            <input type="radio" name="sa-kas" value="Kas Bapak2" checked class="text-blue-600"> Kas Bapak-bapak
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer text-xs font-semibold">
+                            <input type="radio" name="sa-kas" value="Kas Ibu2" class="text-pink-600"> Kas Ibu-ibu / PKK
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Saldo Awal (Rp) *</label>
+                    <input type="number" id="sa-nominal" required min="0" step="500" placeholder="Contoh: 1500000" class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2 font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Saldo Awal *</label>
+                    <input type="text" id="sa-keterangan" required placeholder="Contoh: Saldo Awal Kas RT 02 Per Januari 2024" class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeSaldoAwalModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl shadow-sm cursor-pointer">Simpan Saldo Awal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL 15: INPUT PEMBAYARAN LAMPAU (MULAI TAHUN 2024)
+    =========================================== -->
+    <div id="modal-bayar-lampau" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Input Pembayaran Iuran Lampau (2024 / 2025 / dst)
+                    </h3>
+                    <p class="text-xs text-slate-500">Catat riwayat setoran iuran warga di bulan & tahun lampau agar laporan bulanan/tahunan akurat</p>
+                </div>
+                <button onclick="closeBayarLampauModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitBayarLampau(event)" class="space-y-4">
+                <!-- Periode Bulan & Tahun Pembayaran Lampau -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                    <div>
+                        <label class="block text-xs font-bold text-indigo-950 mb-1">Untuk Bulan Iuran *</label>
+                        <select id="lampau-bulan" onchange="onLampauPeriodeChange()" class="w-full text-sm border border-indigo-200 rounded-xl px-3 py-2 bg-white font-semibold">
+                            <option value="01">Januari</option>
+                            <option value="02">Februari</option>
+                            <option value="03">Maret</option>
+                            <option value="04">April</option>
+                            <option value="05">Mei</option>
+                            <option value="06">Juni</option>
+                            <option value="07">Juli</option>
+                            <option value="08">Agustus</option>
+                            <option value="09">September</option>
+                            <option value="10">Oktober</option>
+                            <option value="11">November</option>
+                            <option value="12">Desember</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-indigo-950 mb-1">Untuk Tahun Iuran *</label>
+                        <select id="lampau-tahun" onchange="onLampauPeriodeChange()" class="w-full text-sm border border-indigo-200 rounded-xl px-3 py-2 bg-white font-semibold">
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-indigo-950 mb-1">Tanggal Pencatatan Kas *</label>
+                        <input type="date" id="lampau-tanggal-trx" required class="w-full text-sm border border-indigo-200 rounded-xl px-3 py-2 bg-white">
+                    </div>
+                </div>
+
+                <!-- Pilihan Mode: 1 Rumah atau Kolektif Beberapa Rumah -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Kiri: Pilih Rumah Warga -->
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800">1. Pilih Rumah Warga:</span>
+                            <div class="flex gap-1.5 text-[11px]">
+                                <button type="button" onclick="toggleLampauWarga(true)" class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold cursor-pointer">Semua</button>
+                                <button type="button" onclick="toggleLampauWarga(false)" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold cursor-pointer">Kosongkan</button>
+                            </div>
+                        </div>
+                        <div id="lampau-warga-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Kanan: Pilih Komponen Tarif & Nominal Custom (jika tarif tahun lalu berbeda) -->
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800">2. Pilih Tarif & Nominal Lampau:</span>
+                            <div class="flex gap-1.5 text-[11px]">
+                                <button type="button" onclick="toggleLampauTarif(true)" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold cursor-pointer">Semua</button>
+                                <button type="button" onclick="toggleLampauTarif(false)" class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold cursor-pointer">Reset</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Nominal per KK dapat diubah jika tarif tahun 2024/2025 berbeda dengan tarif saat ini.</p>
+                        <div id="lampau-tarif-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="lampau-sync-checklist" class="w-4 h-4 rounded text-indigo-600">
+                    <span>Tandai juga sebagai <strong>Lunas</strong> pada Checklist Iuran Aktif saat ini (opsional, biarkan tidak tercentang jika ini transaksi tahun 2024/2025)</span>
+                </label>
+
+                <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-xs text-indigo-950">
+                        <span id="lampau-summary-text" class="font-bold">0 Rumah • 0 Item Tarif</span>
+                        <span id="lampau-periode-preview" class="block text-[11px] text-indigo-700">Periode Iuran: Januari 2024</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[11px] text-indigo-700 block">Total Kas Masuk Lampau:</span>
+                        <span id="lampau-total-nominal" class="text-lg font-extrabold text-indigo-950">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeBayarLampauModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pembayaran Lampau
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
          JAVASCRIPT LOGIC
     =========================================== -->
     <script>
@@ -3091,11 +3268,14 @@ with check (true);</pre>
 
             toggleEl('header-btn-biaya', canKeuangan);
             toggleEl('header-btn-masuk', canKeuangan);
+            toggleEl('header-btn-saldo-awal', canKeuangan);
+            toggleEl('header-btn-bayar-lampau', canIuran);
             toggleEl('btn-dash-tambah-warga', canWarga);
             toggleEl('warga-admin-actions', canWarga);
             toggleEl('warga-subbtn-riwayat', canWarga);
             toggleEl('warga-th-aksi', canWarga);
             toggleEl('btn-tambah-tarif', canIuran);
+            toggleEl('btn-input-bayar-lampau', canIuran);
             toggleEl('btn-set-bayar-kolektif', canIuran);
             toggleEl('iuran-bulk-bar', canIuran);
             toggleEl('keuangan-admin-actions', canKeuangan);
@@ -3163,6 +3343,7 @@ with check (true);</pre>
         function populatePosDropdowns() {
             const trxPosSelect = document.getElementById('trx-pos');
             const filterPosSelect = document.getElementById('filter-pos');
+            const saPosSelect = document.getElementById('sa-pos');
             const posNames = [...new Set([...tarifList.map(t => t.nama), 'Operasional & Pemeliharaan RT', 'Lain-lain'])];
 
             if (trxPosSelect) {
@@ -3175,6 +3356,11 @@ with check (true);</pre>
                 filterPosSelect.innerHTML = `<option value="SEMUA">Semua Pos Anggaran</option>` +
                     posNames.map(p => `<option value="${p}">${p}</option>`).join('');
                 if (posNames.includes(prevFilter)) filterPosSelect.value = prevFilter;
+            }
+            if (saPosSelect) {
+                const prevSa = saPosSelect.value;
+                saPosSelect.innerHTML = posNames.map(p => `<option value="${p}">${p}</option>`).join('');
+                if (posNames.includes(prevSa)) saPosSelect.value = prevSa;
             }
         }
 
@@ -4796,12 +4982,21 @@ with check (true);</pre>
         // ==========================================
         // PENGURUS RT, PERIODE & RIWAYAT
         // ==========================================
+        function getKetuaRTAktifName() {
+            if (!pengurusAktif || !Array.isArray(pengurusAktif.anggota)) return '';
+            const ketua = pengurusAktif.anggota.find(p => (p.jabatan || '').toLowerCase().includes('ketua rt'));
+            return ketua && ketua.nama ? ketua.nama.trim() : '';
+        }
+
         function syncKetuaToSurat() {
-            if (!pengurusAktif) return;
-            const ketua = pengurusAktif.anggota.find(p => p.jabatan.toLowerCase().includes('ketua rt'));
+            const namaKetua = getKetuaRTAktifName();
             const inputKetua = document.getElementById('surat-ketua');
-            if (ketua && inputKetua) {
-                inputKetua.value = ketua.nama;
+            const prevKetua = document.getElementById('prev-ketua');
+            if (inputKetua) {
+                inputKetua.value = namaKetua;
+            }
+            if (prevKetua) {
+                prevKetua.textContent = namaKetua;
             }
         }
 
@@ -5282,7 +5477,7 @@ with check (true);</pre>
 
             const currentYear = String(new Date().getFullYear());
             const currentMonth = String(new Date().getMonth() + 1).padStart(2, '0');
-            const yearsSet = new Set([currentYear, '2026', '2025']);
+            const yearsSet = new Set([currentYear, '2026', '2025', '2024']);
             transaksiList.forEach(t => {
                 if (t.tanggal && t.tanggal.length >= 4) {
                     yearsSet.add(t.tanggal.slice(0, 4));
@@ -6110,18 +6305,6 @@ with check (true);</pre>
             if (prevTanggal) prevTanggal.textContent = todayStr;
         }
 
-        function updateSuratPreview() {
-            document.getElementById('prev-nomor').textContent = document.getElementById('surat-nomor').value;
-            document.getElementById('prev-nik').textContent = document.getElementById('surat-nik').value;
-            document.getElementById('prev-ttl').textContent = document.getElementById('surat-ttl').value;
-            document.getElementById('prev-pekerjaan').textContent = document.getElementById('surat-pekerjaan').value;
-            document.getElementById('prev-keperluan').textContent = document.getElementById('surat-keperluan').value;
-            document.getElementById('prev-ketua').textContent = document.getElementById('surat-ketua').value;
-
-            const todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
-            document.getElementById('prev-tanggal').textContent = todayStr;
-        }
-
         function printSuratDocument() {
             document.querySelectorAll('.print-area').forEach(el => el.classList.remove('print-area'));
             const suratEl = document.getElementById('printable-surat');
@@ -6131,6 +6314,217 @@ with check (true);</pre>
             setTimeout(() => {
                 simpanLogSuratDanNextNomor(true);
             }, 600);
+        }
+
+        // ==========================================
+        // FITUR INPUT SALDO AWAL & PEMBAYARAN LAMPAU (2024+)
+        // ==========================================
+        function openSaldoAwalModal() {
+            const modal = document.getElementById('modal-saldo-awal');
+            if (!modal) return;
+            document.getElementById('form-saldo-awal').reset();
+            populatePosDropdowns();
+            document.getElementById('sa-tanggal').value = '2024-01-01';
+            onSaldoAwalPosChange();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSaldoAwalModal() {
+            const modal = document.getElementById('modal-saldo-awal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function onSaldoAwalPosChange() {
+            const posSelect = document.getElementById('sa-pos');
+            const ketInput = document.getElementById('sa-keterangan');
+            const tglInput = document.getElementById('sa-tanggal');
+            if (!posSelect) return;
+
+            const posName = posSelect.value;
+            const tarifObj = tarifList.find(t => t.nama === posName);
+            if (tarifObj) {
+                const radio = document.querySelector(`input[name="sa-kas"][value="${tarifObj.kas}"]`);
+                if (radio) radio.checked = true;
+            }
+            const tahun = (tglInput?.value || '2024-01-01').slice(0, 4);
+            if (ketInput) {
+                ketInput.value = `Saldo Awal ${posName} (Pembukuan Tahun ${tahun})`;
+            }
+        }
+
+        function saveSaldoAwal(e) {
+            e.preventDefault();
+            const tanggal = document.getElementById('sa-tanggal').value;
+            const pos = document.getElementById('sa-pos').value;
+            const kas = document.querySelector('input[name="sa-kas"]:checked')?.value || 'Kas Bapak2';
+            const nominal = Number(document.getElementById('sa-nominal').value) || 0;
+            const keterangan = document.getElementById('sa-keterangan').value.trim();
+
+            transaksiList.unshift({
+                id: 'sa_' + Date.now(),
+                tanggal,
+                kas,
+                jenis: 'Pemasukan',
+                pos,
+                keterangan,
+                nominal,
+                isSaldoAwal: true
+            });
+
+            saveDataToStorage();
+            closeSaldoAwalModal();
+            refreshAllUI();
+            showToast(`Saldo Awal ${pos} sebesar ${formatRupiah(nominal)} berhasil dicatat pada ${formatTanggalID(tanggal)}.`);
+        }
+
+        function openBayarLampauModal() {
+            const modal = document.getElementById('modal-bayar-lampau');
+            if (!modal) return;
+
+            document.getElementById('lampau-bulan').value = '01';
+            document.getElementById('lampau-tahun').value = '2024';
+            document.getElementById('lampau-tanggal-trx').value = '2024-01-10';
+            document.getElementById('lampau-sync-checklist').checked = false;
+
+            const sortedWarga = [...wargaList].sort((a, b) => a.blok.localeCompare(b.blok) || a.nomor.localeCompare(b.nomor));
+            const wargaContainer = document.getElementById('lampau-warga-list');
+            wargaContainer.innerHTML = sortedWarga.map(w => `
+                <label class="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200/80 hover:bg-indigo-50/40 cursor-pointer text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <input type="checkbox" class="lampau-warga-chk w-3.5 h-3.5 rounded text-indigo-600" value="${w.id}" ${w.status !== 'Rumah Kosong' ? 'checked' : ''} onchange="recalcBayarLampau()">
+                        <span class="font-bold text-slate-700 whitespace-nowrap">${w.blok} No.${w.nomor}</span>
+                        <span class="text-slate-600 truncate">${w.nama}</span>
+                    </div>
+                </label>
+            `).join('');
+
+            const tarifContainer = document.getElementById('lampau-tarif-list');
+            tarifContainer.innerHTML = tarifList.map(t => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-slate-200/80 text-xs">
+                    <label class="flex items-center gap-2 cursor-pointer min-w-0">
+                        <input type="checkbox" class="lampau-tarif-chk w-3.5 h-3.5 rounded text-emerald-600" value="${t.id}" checked onchange="recalcBayarLampau()">
+                        <div class="truncate">
+                            <span class="font-bold text-slate-800 block truncate">${t.nama}</span>
+                            <span class="text-[10px] text-slate-400">${t.kas === 'Kas Ibu2' ? 'Kas Ibu2' : 'Kas Bapak2'}</span>
+                        </div>
+                    </label>
+                    <input type="number" id="lampau-nom-${t.id}" value="${t.nominal}" min="0" step="500" oninput="recalcBayarLampau()" class="w-24 text-right font-bold text-slate-800 border border-slate-200 rounded-lg px-2 py-1 text-xs" title="Nominal tarif per KK pada periode lampau">
+                </div>
+            `).join('');
+
+            onLampauPeriodeChange();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBayarLampauModal() {
+            const modal = document.getElementById('modal-bayar-lampau');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function onLampauPeriodeChange() {
+            const bulan = document.getElementById('lampau-bulan')?.value || '01';
+            const tahun = document.getElementById('lampau-tahun')?.value || '2024';
+            const tglInput = document.getElementById('lampau-tanggal-trx');
+            if (tglInput) {
+                tglInput.value = `${tahun}-${bulan}-10`;
+            }
+            recalcBayarLampau();
+        }
+
+        function toggleLampauWarga(checked) {
+            document.querySelectorAll('.lampau-warga-chk').forEach(chk => chk.checked = checked);
+            recalcBayarLampau();
+        }
+
+        function toggleLampauTarif(checked) {
+            document.querySelectorAll('.lampau-tarif-chk').forEach(chk => chk.checked = checked);
+            recalcBayarLampau();
+        }
+
+        function recalcBayarLampau() {
+            const selectedWargaIds = [...document.querySelectorAll('.lampau-warga-chk:checked')].map(c => c.value);
+            const selectedTarifIds = [...document.querySelectorAll('.lampau-tarif-chk:checked')].map(c => c.value);
+            const bulan = document.getElementById('lampau-bulan')?.value || '01';
+            const tahun = document.getElementById('lampau-tahun')?.value || '2024';
+
+            let perHouseTotal = 0;
+            selectedTarifIds.forEach(tId => {
+                const nomInput = document.getElementById(`lampau-nom-${tId}`);
+                perHouseTotal += Number(nomInput?.value) || 0;
+            });
+
+            const grandTotal = selectedWargaIds.length * perHouseTotal;
+            const summaryEl = document.getElementById('lampau-summary-text');
+            const periodeEl = document.getElementById('lampau-periode-preview');
+            const totalEl = document.getElementById('lampau-total-nominal');
+
+            if (summaryEl) summaryEl.textContent = `${selectedWargaIds.length} Rumah • ${selectedTarifIds.length} Komponen Tarif`;
+            if (periodeEl) periodeEl.textContent = `Periode Iuran Lampau: ${NAMA_BULAN_ID[bulan] || bulan} ${tahun}`;
+            if (totalEl) totalEl.textContent = formatRupiah(grandTotal);
+        }
+
+        function submitBayarLampau(e) {
+            e.preventDefault();
+            const selectedWargaIds = [...document.querySelectorAll('.lampau-warga-chk:checked')].map(c => c.value);
+            const selectedTarifIds = [...document.querySelectorAll('.lampau-tarif-chk:checked')].map(c => c.value);
+            const bulan = document.getElementById('lampau-bulan').value;
+            const tahun = document.getElementById('lampau-tahun').value;
+            const tanggalTrx = document.getElementById('lampau-tanggal-trx').value;
+            const syncChecklist = document.getElementById('lampau-sync-checklist').checked;
+
+            if (selectedWargaIds.length === 0 || selectedTarifIds.length === 0) {
+                showToast('Pilih minimal 1 rumah warga dan 1 komponen tarif iuran.', 'error');
+                return;
+            }
+
+            const namaBulan = NAMA_BULAN_ID[bulan] || bulan;
+            const housesLabels = [];
+            selectedWargaIds.forEach(wId => {
+                const w = wargaList.find(item => item.id === wId);
+                if (w) {
+                    housesLabels.push(`${w.blok.replace('Blok ', '')}-${w.nomor}`);
+                    if (syncChecklist) {
+                        if (!w.bayarDetail) w.bayarDetail = {};
+                        selectedTarifIds.forEach(tId => {
+                            w.bayarDetail[tId] = true;
+                        });
+                        w.iuran = evaluateWargaLunasStatus(w) ? 'Lunas' : 'Belum';
+                    }
+                }
+            });
+
+            let totalRecorded = 0;
+            selectedTarifIds.forEach(tId => {
+                const t = tarifList.find(item => item.id === tId);
+                if (!t) return;
+                const customNominal = Number(document.getElementById(`lampau-nom-${tId}`)?.value) || 0;
+                const subtotal = housesLabels.length * customNominal;
+                if (subtotal > 0) {
+                    totalRecorded += subtotal;
+                    transaksiList.unshift({
+                        id: 'lmp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        tanggal: tanggalTrx,
+                        kas: t.kas,
+                        jenis: 'Pemasukan',
+                        pos: t.nama,
+                        keterangan: `Iuran Lampau ${t.nama} (${namaBulan} ${tahun}) - ${housesLabels.length} KK: ${housesLabels.join(', ')}`,
+                        nominal: subtotal
+                    });
+                }
+            });
+
+            saveDataToStorage();
+            closeBayarLampauModal();
+            refreshAllUI();
+            showToast(`Pembayaran lampau ${namaBulan} ${tahun} (${formatRupiah(totalRecorded)}) berhasil dicatat.`);
         }
 
         // ==========================================
