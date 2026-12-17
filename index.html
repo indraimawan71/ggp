@@ -317,145 +317,197 @@
              TAB 1: DASHBOARD RINGKASAN
         =========================================== -->
         <section id="tab-dashboard" class="tab-content space-y-6">
-            <!-- Kartu Ringkasan Saldo Utama -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <!-- Total Gabungan (Focal Anchor) -->
-                <div class="bg-slate-900 text-white rounded-xl p-6 border border-slate-800 flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-medium text-slate-300">Total Saldo Gabungan RT 02</span>
-                        <i class="fa-solid fa-vault text-teal-400 text-sm"></i>
+            <!-- 1. RINGKASAN DATA JUMLAH & STATUS WARGA (PALING ATAS) -->
+            <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-semibold">
+                                <i class="fa-solid fa-users text-[10px]"></i> Kependudukan
+                            </span>
+                            <span class="text-xs text-slate-400">Blok B &amp; Blok C</span>
+                        </div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-1.5 headline-balance">Data Jumlah &amp; Status Warga RT 02</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Rekapitulasi warga tetap, warga kontrak, rumah kosong, dan sebaran blok hunian</p>
                     </div>
-                    <p id="dash-saldo-total" class="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums mt-3">Rp 0</p>
-                    <p class="text-xs text-slate-400 mt-4 pt-3 border-t border-slate-800">
-                        Akumulasi Kas Bapak-bapak & Kas Ibu-ibu
-                    </p>
-                </div>
-
-                <!-- Kas Bapak-bapak -->
-                <div class="bg-white rounded-xl p-6 border border-slate-200 flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-slate-600">Kas Bapak-bapak</span>
-                        <span class="text-xs font-medium text-slate-400">Operasional RT</span>
-                    </div>
-                    <p id="dash-saldo-bapak" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums mt-3">Rp 0</p>
-                    <div class="flex items-center justify-between text-xs mt-4 pt-3 border-t border-slate-100 tabular-nums">
-                        <span class="text-slate-500">Masuk <strong id="dash-masuk-bapak" class="text-emerald-700 font-semibold ml-1">Rp 0</strong></span>
-                        <span class="text-slate-500">Biaya <strong id="dash-keluar-bapak" class="text-rose-700 font-semibold ml-1">Rp 0</strong></span>
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                        <button id="btn-dash-tambah-warga" onclick="openWargaModal()" class="py-2 px-3.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-lg transition inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-user-plus text-[11px]"></i>
+                            <span>Tambah Warga</span>
+                        </button>
+                        <button onclick="switchTab('warga')" class="py-2 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs text-teal-700 font-semibold cursor-pointer whitespace-nowrap">
+                            Detail Warga →
+                        </button>
                     </div>
                 </div>
 
-                <!-- Kas Ibu-ibu -->
-                <div class="bg-white rounded-xl p-6 border border-slate-200 flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-slate-600">Kas Ibu-ibu / PKK</span>
-                        <span class="text-xs font-medium text-slate-400">Kegiatan Warga</span>
+                <!-- 4 Kartu Utama Jumlah Warga -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                    <!-- Total Warga / Hunian -->
+                    <div class="bg-slate-900 text-white rounded-xl p-4 sm:p-5 border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-medium text-slate-300">Total Warga / Unit</span>
+                            <i class="fa-solid fa-house-user text-teal-400 text-sm"></i>
+                        </div>
+                        <p id="stat-total-kk" class="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums mt-2.5">0 Unit</p>
+                        <p class="text-[11px] text-slate-400 mt-3 pt-2.5 border-t border-slate-800 tabular-nums">
+                            Blok B: <strong id="stat-blok-b" class="text-slate-200">0 Unit</strong> · Blok C: <strong id="stat-blok-c" class="text-slate-200">0 Unit</strong>
+                        </p>
                     </div>
-                    <p id="dash-saldo-ibu" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums mt-3">Rp 0</p>
-                    <div class="flex items-center justify-between text-xs mt-4 pt-3 border-t border-slate-100 tabular-nums">
-                        <span class="text-slate-500">Masuk <strong id="dash-masuk-ibu" class="text-emerald-700 font-semibold ml-1">Rp 0</strong></span>
-                        <span class="text-slate-500">Biaya <strong id="dash-keluar-ibu" class="text-rose-700 font-semibold ml-1">Rp 0</strong></span>
+
+                    <!-- Warga Tetap -->
+                    <div class="bg-emerald-50/70 rounded-xl p-4 sm:p-5 border border-emerald-200/80 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-emerald-900">Warga Tetap</span>
+                            <i class="fa-solid fa-house-circle-check text-emerald-700 text-sm"></i>
+                        </div>
+                        <p id="stat-tetap" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums mt-2.5">0 Rumah</p>
+                        <p id="stat-tetap-pct" class="text-[11px] text-emerald-800 font-medium mt-3 pt-2.5 border-t border-emerald-200/60 tabular-nums">
+                            0% dari total unit
+                        </p>
+                    </div>
+
+                    <!-- Warga Kontrak -->
+                    <div class="bg-amber-50/70 rounded-xl p-4 sm:p-5 border border-amber-200/80 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-amber-950">Warga Kontrak</span>
+                            <i class="fa-solid fa-key text-amber-700 text-sm"></i>
+                        </div>
+                        <p id="stat-kontrak" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums mt-2.5">0 Rumah</p>
+                        <p id="stat-kontrak-pct" class="text-[11px] text-amber-800 font-medium mt-3 pt-2.5 border-t border-amber-200/60 tabular-nums">
+                            0% dari total unit
+                        </p>
+                    </div>
+
+                    <!-- Rumah Kosong / Lainnya -->
+                    <div class="bg-slate-50 rounded-xl p-4 sm:p-5 border border-slate-200 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-700">Rumah Kosong</span>
+                            <i class="fa-solid fa-door-closed text-slate-500 text-sm"></i>
+                        </div>
+                        <p id="stat-kosong" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums mt-2.5">0 Rumah</p>
+                        <p id="stat-dihuni" class="text-[11px] text-slate-600 font-medium mt-3 pt-2.5 border-t border-slate-200/80 tabular-nums">
+                            0 rumah terisi aktif
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Baris Status Administrasi KK & Kepatuhan Iuran Bulan Ini -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+                    <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-semibold text-slate-700"><i class="fa-solid fa-id-card text-teal-700 mr-1.5"></i>Status Administrasi KK</span>
+                        <div class="flex items-center gap-3 tabular-nums">
+                            <span class="text-slate-600">KK Perumahan: <strong id="stat-kk-perum" class="text-slate-900">0</strong></span>
+                            <span class="text-slate-300">|</span>
+                            <span class="text-slate-600">KK Domisili: <strong id="stat-kk-domisili" class="text-slate-900">0</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-semibold text-slate-700"><i class="fa-solid fa-circle-check text-teal-700 mr-1.5"></i>Iuran Lunas Bulan Ini</span>
+                            <span id="stat-lunas" class="font-bold text-teal-700 tabular-nums">0 / 0 Unit</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                            <div id="stat-lunas-bar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Rekap Saldo Pos Iuran & Dana Titipan (Dinamis sesuai Master Tarif) -->
-            <div class="bg-white rounded-xl p-6 border border-slate-200">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
-                    <div>
-                        <h2 class="text-base font-bold text-slate-900 headline-balance">Rekap Saldo Pos Iuran & Dana Titipan</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Pemisahan rincian dana berdasarkan jenis tarif aktif (Sampah, Kematian, Kas RT, Kas RW, PKK)</p>
+            <!-- 2. IURAN WARGA, POS TARIF & SALDO KAS RT 02 -->
+            <div class="space-y-5">
+                <!-- Rekap Saldo Pos Iuran & Dana Titipan (Dinamis sesuai Master Tarif) -->
+                <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold">
+                                <i class="fa-solid fa-receipt text-[10px]"></i> Iuran &amp; Kas Warga
+                            </span>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-1.5 headline-balance">Rincian Iuran Warga &amp; Saldo Pos Dana</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Tarif iuran bulanan beserta rincian dana masuk, pengeluaran, dan saldo masing-masing pos</p>
+                        </div>
+                        <button onclick="switchTab('iuran')" class="text-xs text-teal-700 hover:text-teal-900 hover:underline font-semibold cursor-pointer self-start sm:self-center whitespace-nowrap">Kelola Tarif &amp; Iuran →</button>
                     </div>
-                    <button onclick="switchTab('iuran')" class="text-xs text-teal-700 hover:text-teal-900 hover:underline font-semibold cursor-pointer self-start sm:self-center whitespace-nowrap">Kelola Tarif & Iuran →</button>
+                    <div id="dash-pos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
                 </div>
-                <div id="dash-pos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <!-- Rendered dynamically by JS -->
+
+                <!-- Kartu Ringkasan Saldo Utama Kas -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                    <!-- Total Gabungan -->
+                    <div class="bg-slate-900 text-white rounded-xl p-5 sm:p-6 border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-medium text-slate-300">Total Saldo Gabungan RT 02</span>
+                            <i class="fa-solid fa-vault text-teal-400 text-sm"></i>
+                        </div>
+                        <p id="dash-saldo-total" class="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums mt-3">Rp 0</p>
+                        <p class="text-xs text-slate-400 mt-4 pt-3 border-t border-slate-800">
+                            Akumulasi Kas Bapak-bapak &amp; Kas Ibu-ibu
+                        </p>
+                    </div>
+
+                    <!-- Kas Bapak-bapak -->
+                    <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-600">Kas Bapak-bapak</span>
+                            <span class="text-xs font-medium text-slate-400">Operasional RT</span>
+                        </div>
+                        <p id="dash-saldo-bapak" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums mt-3">Rp 0</p>
+                        <div class="flex items-center justify-between text-xs mt-4 pt-3 border-t border-slate-100 tabular-nums">
+                            <span class="text-slate-500">Masuk <strong id="dash-masuk-bapak" class="text-emerald-700 font-semibold ml-1">Rp 0</strong></span>
+                            <span class="text-slate-500">Biaya <strong id="dash-keluar-bapak" class="text-rose-700 font-semibold ml-1">Rp 0</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Kas Ibu-ibu -->
+                    <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-600">Kas Ibu-ibu / PKK</span>
+                            <span class="text-xs font-medium text-slate-400">Kegiatan Warga</span>
+                        </div>
+                        <p id="dash-saldo-ibu" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums mt-3">Rp 0</p>
+                        <div class="flex items-center justify-between text-xs mt-4 pt-3 border-t border-slate-100 tabular-nums">
+                            <span class="text-slate-500">Masuk <strong id="dash-masuk-ibu" class="text-emerald-700 font-semibold ml-1">Rp 0</strong></span>
+                            <span class="text-slate-500">Biaya <strong id="dash-keluar-ibu" class="text-rose-700 font-semibold ml-1">Rp 0</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5 Mutasi Kas Terbaru -->
+                <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200">
+                    <div class="flex items-center justify-between pb-4 mb-2 border-b border-slate-100">
+                        <h2 class="text-base font-bold text-slate-900">Aktivitas Kas &amp; Biaya Terakhir</h2>
+                        <button onclick="switchTab('keuangan')" class="text-xs text-teal-700 hover:underline font-semibold cursor-pointer whitespace-nowrap">Semua Transaksi →</button>
+                    </div>
+                    <div id="dash-recent-transactions" class="divide-y divide-slate-100">
+                        <!-- Rendered by JS -->
+                    </div>
                 </div>
             </div>
 
-            <!-- Statistik Hunian Blok B & Blok C + Aktivitas Terbaru + Pengurus Aktif -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Statistik Warga per Blok -->
-                <div class="lg:col-span-4 bg-white rounded-xl p-6 border border-slate-200 flex flex-col justify-between">
+            <!-- 3. PENGURUS RW 10 & RT 02 AKTIF (BAGIAN BAWAH DASHBOARD) -->
+            <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
                     <div>
-                        <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
-                            <h2 class="text-base font-bold text-slate-900">Sebaran Warga RT 02</h2>
-                            <button onclick="switchTab('warga')" class="text-xs text-teal-700 hover:underline font-semibold cursor-pointer whitespace-nowrap">Lihat Semua →</button>
-                        </div>
-
-                        <div class="divide-y divide-slate-100">
-                            <div class="py-3 flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm font-semibold text-slate-900">Wilayah Blok B</p>
-                                    <p class="text-xs text-slate-500">Graha Gilang Purnama</p>
-                                </div>
-                                <span id="stat-blok-b" class="text-base font-bold text-slate-900 tabular-nums">0 Unit</span>
-                            </div>
-
-                            <div class="py-3 flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm font-semibold text-slate-900">Wilayah Blok C</p>
-                                    <p class="text-xs text-slate-500">Graha Gilang Purnama</p>
-                                </div>
-                                <span id="stat-blok-c" class="text-base font-bold text-slate-900 tabular-nums">0 Unit</span>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-x-4 gap-y-3">
-                            <div>
-                                <p class="text-xs text-slate-500">Status Tetap</p>
-                                <p id="stat-tetap" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">0 Rumah</p>
-                            </div>
-                            <div>
-                                <p class="text-xs text-slate-500">Status Kontrak</p>
-                                <p id="stat-kontrak" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">0 Rumah</p>
-                            </div>
-                            <div>
-                                <p class="text-xs text-slate-500">Rumah Kosong</p>
-                                <p id="stat-kosong" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">0 Rumah</p>
-                            </div>
-                            <div>
-                                <p class="text-xs text-slate-500">Total Hunian</p>
-                                <p id="stat-total-kk" class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">0 Unit</p>
-                            </div>
-                            <div class="col-span-2 pt-2 border-t border-slate-100 flex items-center justify-between">
-                                <span class="text-xs text-slate-500">Iuran Lunas Bulan Ini</span>
-                                <span id="stat-lunas" class="text-sm font-bold text-teal-700 tabular-nums">0 / 0 Unit</span>
-                            </div>
-                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold">
+                            <i class="fa-solid fa-sitemap text-[10px]"></i> Kepengurusan
+                        </span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-1.5">Pengurus RW 10 &amp; RT 02 Aktif</h2>
+                        <p id="dash-periode-label" class="text-xs text-slate-500 mt-0.5">Periode Masa Bakti: 2025 – 2028</p>
                     </div>
-
-                    <button id="btn-dash-tambah-warga" onclick="openWargaModal()" class="mt-5 w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm rounded-lg transition flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
-                        <i class="fa-solid fa-user-plus text-xs"></i>
-                        <span>Tambah Data Warga Baru</span>
-                    </button>
+                    <button onclick="switchTab('pengurus')" class="text-xs text-teal-700 hover:underline font-semibold cursor-pointer self-start sm:self-center whitespace-nowrap">Lihat Bagan Struktur Organisasi →</button>
                 </div>
 
-                <!-- 5 Mutasi Kas Terbaru & Pengurus Aktif -->
-                <div class="lg:col-span-8 space-y-6">
-                    <!-- Ringkasan Pengurus Aktif di Dashboard -->
-                    <div class="bg-white rounded-xl p-6 border border-slate-200">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
-                            <div>
-                                <h2 class="text-base font-bold text-slate-900">Pengurus RT 02 Aktif</h2>
-                                <p id="dash-periode-label" class="text-xs text-slate-500 mt-0.5">Periode Masa Bakti: 2025 - 2028</p>
-                            </div>
-                            <button onclick="switchTab('pengurus')" class="text-xs text-teal-700 hover:underline font-semibold cursor-pointer self-start sm:self-center whitespace-nowrap">Kelola & Lihat Riwayat →</button>
-                        </div>
-                        <div id="dash-pengurus-mini" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <!-- Rendered by JS -->
-                        </div>
-                    </div>
+                <!-- Ringkasan Pengurus RW 10 -->
+                <div id="dash-pengurus-rw" class="p-4 rounded-xl bg-slate-900 text-white border border-slate-800">
+                    <!-- Rendered by JS -->
+                </div>
 
-                    <!-- 5 Mutasi Kas Terbaru -->
-                    <div class="bg-white rounded-xl p-6 border border-slate-200">
-                        <div class="flex items-center justify-between pb-4 mb-2 border-b border-slate-100">
-                            <h2 class="text-base font-bold text-slate-900">Aktivitas Kas & Biaya Terakhir</h2>
-                            <button onclick="switchTab('keuangan')" class="text-xs text-teal-700 hover:underline font-semibold cursor-pointer whitespace-nowrap">Kelola Semua Transaksi →</button>
-                        </div>
-                        <div id="dash-recent-transactions" class="divide-y divide-slate-100">
-                            <!-- Rendered by JS -->
-                        </div>
-                    </div>
+                <!-- Daftar Pengurus RT 02 Aktif -->
+                <div id="dash-pengurus-mini" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- Rendered by JS -->
                 </div>
             </div>
         </section>
@@ -787,6 +839,9 @@
                     </div>
 
                     <div id="pengurus-admin-actions" class="flex flex-wrap items-center gap-2 self-start lg:self-center">
+                        <button onclick="openPengurusRwModal()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg border border-slate-700 transition inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                            <i class="fa-solid fa-building-user"></i> Edit Pengurus RW
+                        </button>
                         <button onclick="openPeriodeModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg border border-slate-700 transition inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
                             <i class="fa-solid fa-calendar-check"></i> Ubah Info Periode
                         </button>
@@ -794,9 +849,26 @@
                             <i class="fa-solid fa-box-archive"></i> Ganti / Arsipkan Periode
                         </button>
                         <button onclick="openPengurusModal()" class="bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg transition inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
-                            <i class="fa-solid fa-user-plus"></i> Tambah Pengurus
+                            <i class="fa-solid fa-user-plus"></i> Tambah Pengurus RT
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Bagan Struktur Organisasi RW 10 & RT 02 -->
+            <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-sitemap text-teal-700"></i> Bagan Struktur Organisasi RW 10 &amp; RT 02
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Hierarki kepengurusan wilayah tingkat RW 10 dan RT 02 Perumahan Graha Gilang Purnama</p>
+                    </div>
+                    <span id="pengurus-rw-badge" class="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-md self-start sm:self-center">RW 10 · RT 02</span>
+                </div>
+
+                <div id="pengurus-org-chart" class="space-y-4">
+                    <!-- Rendered dynamically by JS -->
                 </div>
             </div>
 
@@ -804,8 +876,8 @@
             <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
                     <div>
-                        <h3 class="text-base font-bold text-slate-900">Susunan Pengurus Aktif</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Daftar pengurus yang menjabat pada masa bakti berjalan</p>
+                        <h3 class="text-base font-bold text-slate-900">Detail Susunan Pengurus RT 02 Aktif</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Daftar lengkap pejabat pengurus yang bertugas pada masa bakti berjalan</p>
                     </div>
                     <span id="pengurus-aktif-count" class="text-xs font-semibold text-slate-600 tabular-nums self-start sm:self-center">0 Pengurus</span>
                 </div>
@@ -2037,6 +2109,69 @@
     </div>
 
     <!-- ==========================================
+         MODAL 5A: EDIT PENGURUS RW 10
+    =========================================== -->
+    <div id="modal-pengurus-rw" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Pengaturan Pengurus RW</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Informasi struktur pimpinan RW yang membawahi RT 02</p>
+                </div>
+                <button type="button" onclick="closePengurusRwModal()" class="text-slate-400 hover:text-slate-700 hover:bg-slate-100 w-8 h-8 rounded-lg flex items-center justify-center transition cursor-pointer" aria-label="Tutup">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <form onsubmit="savePengurusRw(event)" class="space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor / Nama RW *</label>
+                        <input type="text" id="rw-nomor" required placeholder="RW 10" class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Periode RW</label>
+                        <input type="text" id="rw-periode" placeholder="2025 – 2028" class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Wilayah / Dusun &amp; Desa</label>
+                    <input type="text" id="rw-wilayah" placeholder="Dsn. Baran Genitri, Desa Kedungrejo" class="w-full text-sm border border-slate-200 rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ketua RW *</label>
+                    <input type="text" id="rw-ketua" required placeholder="Nama lengkap Ketua RW" class="w-full text-sm border border-slate-200 rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sekretaris RW</label>
+                        <input type="text" id="rw-sekretaris" placeholder="Nama Sekretaris RW" class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bendahara RW</label>
+                        <input type="text" id="rw-bendahara" placeholder="Nama Bendahara RW" class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. HP Ketua RW</label>
+                        <input type="tel" id="rw-hp" placeholder="0812xxxxxxxx" class="w-full text-sm font-mono border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat / Sekretariat</label>
+                        <input type="text" id="rw-alamat" placeholder="Perumahan Graha Gilang Purnama" class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closePengurusRwModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white rounded-lg transition cursor-pointer">Simpan Pengurus RW</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
          MODAL 5B: PENGURUS BERHENTI DI TENGAH JALAN (PAW)
     =========================================== -->
     <div id="modal-pengurus-berhenti" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
@@ -2763,11 +2898,23 @@ with check (true);</pre>
             { id: 'u_sekretaris', fullname: 'Bpk. Arif Rahman Hakim', username: 'sekretaris', password: '1234', role: 'Sekretaris', permissions: [...ROLE_DEFAULT_PERMISSIONS['Sekretaris']] }
         ];
 
-        // Default Data Pengurus RT 02 Periode Aktif & Riwayat
+        // Default Data Pengurus RW 10 & RT 02 Periode Aktif & Riwayat
+        const DEFAULT_PENGURUS_RW = {
+            nomorRW: 'RW 10',
+            wilayah: 'Dsn. Baran Genitri, Desa Kedungrejo',
+            periode: '2025 – 2028',
+            ketua: 'Bpk. H. Sutrisno Hadi',
+            sekretaris: 'Bpk. Agus Santoso',
+            bendahara: 'Bpk. Hendro Purnomo',
+            hpKetua: '081234500010',
+            alamatSekretariat: 'Perumahan Graha Gilang Purnama'
+        };
+
         const DEFAULT_PENGURUS_DATA = {
             tahunMulai: '2025',
             tahunSelesai: '2028',
             noSK: 'SK RW 10 No. 05/GGP-KDR/2025',
+            rw: { ...DEFAULT_PENGURUS_RW },
             anggota: [
                 { id: 'p1', jabatan: 'Ketua RT 02 / RW 10', nama: 'Bpk. H. Ahmad Fauzi, S.T.', alamat: 'Blok B No. 01', hp: '081234511001', tugas: 'Koordinator Umum RT 02 / RW 10 Blok B & Blok C' },
                 { id: 'p2', jabatan: 'Sekretaris RT', nama: 'Bpk. Arif Rahman Hakim', alamat: 'Blok C No. 02', hp: '085734522002', tugas: 'Administrasi Warga, Surat Pengantar & Notulensi' },
@@ -2948,6 +3095,15 @@ with check (true);</pre>
             else if (tableKey === 'transaksi') renderTransactionTable();
         }
 
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         // Format Currency IDR
         function formatRupiah(angka) {
             return new Intl.NumberFormat('id-ID', {
@@ -2989,6 +3145,9 @@ with check (true);</pre>
             riwayatWargaList = savedRiwayatWarga ? JSON.parse(savedRiwayatWarga) : JSON.parse(JSON.stringify(DEFAULT_RIWAYAT_WARGA));
             transaksiList = savedTrx ? JSON.parse(savedTrx) : JSON.parse(JSON.stringify(DEFAULT_TRANSAKSI));
             pengurusAktif = savedPengurus ? JSON.parse(savedPengurus) : JSON.parse(JSON.stringify(DEFAULT_PENGURUS_DATA));
+            if (pengurusAktif && !pengurusAktif.rw) {
+                pengurusAktif.rw = JSON.parse(JSON.stringify(DEFAULT_PENGURUS_RW));
+            }
             riwayatPengurusList = savedRiwayatPengurus ? JSON.parse(savedRiwayatPengurus) : JSON.parse(JSON.stringify(DEFAULT_RIWAYAT_PENGURUS));
             pawPengurusList = savedPawPengurus ? JSON.parse(savedPawPengurus) : [];
             userAccounts = savedUsers ? JSON.parse(savedUsers) : JSON.parse(JSON.stringify(DEFAULT_USERS));
@@ -3154,7 +3313,10 @@ with check (true);</pre>
             if (Array.isArray(payload.wargaList)) wargaList = payload.wargaList;
             if (Array.isArray(payload.riwayatWargaList)) riwayatWargaList = payload.riwayatWargaList;
             if (Array.isArray(payload.transaksiList)) transaksiList = payload.transaksiList;
-            if (payload.pengurusAktif) pengurusAktif = payload.pengurusAktif;
+            if (payload.pengurusAktif) {
+                pengurusAktif = payload.pengurusAktif;
+                if (!pengurusAktif.rw) pengurusAktif.rw = JSON.parse(JSON.stringify(DEFAULT_PENGURUS_RW));
+            }
             if (Array.isArray(payload.riwayatPengurusList)) riwayatPengurusList = payload.riwayatPengurusList;
             if (Array.isArray(payload.pawPengurusList)) pawPengurusList = payload.pawPengurusList;
             if (Array.isArray(payload.userAccounts) && payload.userAccounts.length > 0) userAccounts = payload.userAccounts;
@@ -3634,15 +3796,18 @@ with check (true);</pre>
                     const pSaldo = pMasuk - pKeluar;
                     const isIbu = t.kas === 'Kas Ibu2';
                     return `
-                        <div class="p-4 rounded-lg border border-slate-200 bg-white hover:border-slate-300 transition">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <span class="text-xs font-bold text-slate-900 truncate">${t.nama}</span>
-                                <span class="text-[11px] font-medium ${isIbu ? 'text-teal-700' : 'text-slate-500'} whitespace-nowrap shrink-0">
-                                    ${isIbu ? 'Kas Ibu2' : 'Kas Bapak2'}
-                                </span>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/40 hover:bg-white hover:border-slate-300 transition flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-xs font-bold text-slate-900 truncate">${escapeHTML(t.nama)}</span>
+                                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${isIbu ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-slate-100 text-slate-600'} whitespace-nowrap shrink-0">
+                                        ${isIbu ? 'Kas Ibu2' : 'Kas Bapak2'}
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 tabular-nums">Tarif: <strong class="text-slate-700">${formatRupiah(t.nominal)}</strong>/${t.sifat === 'Rutin Bulanan' ? 'bln' : 'sekali'}</p>
                             </div>
-                            <p class="text-lg font-bold text-slate-900 tabular-nums">${formatRupiah(pSaldo)}</p>
-                            <div class="flex items-center justify-between text-[11px] mt-2 pt-2 border-t border-slate-100 tabular-nums">
+                            <p class="text-lg font-bold text-slate-900 tabular-nums mt-2.5">${formatRupiah(pSaldo)}</p>
+                            <div class="flex items-center justify-between text-[11px] mt-2 pt-2 border-t border-slate-200/70 tabular-nums">
                                 <span class="text-emerald-700 font-medium">+${formatRupiah(pMasuk)}</span>
                                 <span class="text-rose-600 font-medium">-${formatRupiah(pKeluar)}</span>
                             </div>
@@ -3652,37 +3817,74 @@ with check (true);</pre>
             }
 
             // Statistik Hunian Warga Blok B & Blok C
+            const totalWarga = wargaList.length;
             const blokBCount = wargaList.filter(w => w.blok === 'Blok B').length;
             const blokCCount = wargaList.filter(w => w.blok === 'Blok C').length;
             const tetapCount = wargaList.filter(w => w.status === 'Tetap').length;
             const kontrakCount = wargaList.filter(w => w.status === 'Kontrak').length;
             const kosongCount = wargaList.filter(w => w.status === 'Rumah Kosong').length;
+            const dihuniCount = Math.max(0, totalWarga - kosongCount);
+            const kkPerumCount = wargaList.filter(w => w.statusKK === 'Sudah Pindah KK Perumahan').length;
+            const kkDomisiliCount = wargaList.filter(w => w.statusKK === 'KK Domisili').length;
             const lunasCount = wargaList.filter(w => evaluateWargaLunasStatus(w)).length;
+            const tetapPct = totalWarga ? Math.round((tetapCount / totalWarga) * 100) : 0;
+            const kontrakPct = totalWarga ? Math.round((kontrakCount / totalWarga) * 100) : 0;
+            const lunasPct = totalWarga ? Math.round((lunasCount / totalWarga) * 100) : 0;
 
             setText('stat-blok-b', `${blokBCount} Unit`);
             setText('stat-blok-c', `${blokCCount} Unit`);
             setText('stat-tetap', `${tetapCount} Rumah`);
+            setText('stat-tetap-pct', `${tetapPct}% dari total unit`);
             setText('stat-kontrak', `${kontrakCount} Rumah`);
+            setText('stat-kontrak-pct', `${kontrakPct}% dari total unit`);
             setText('stat-kosong', `${kosongCount} Rumah`);
-            setText('stat-total-kk', `${wargaList.length} Unit`);
-            setText('stat-lunas', `${lunasCount} / ${wargaList.length} Unit`);
+            setText('stat-dihuni', `${dihuniCount} rumah terisi aktif`);
+            setText('stat-total-kk', `${totalWarga} Unit`);
+            setText('stat-kk-perum', `${kkPerumCount}`);
+            setText('stat-kk-domisili', `${kkDomisiliCount}`);
+            setText('stat-lunas', `${lunasCount} / ${totalWarga} Unit (${lunasPct}%)`);
+            const lunasBar = document.getElementById('stat-lunas-bar');
+            if (lunasBar) lunasBar.style.width = `${lunasPct}%`;
+
+            // Ringkasan Pengurus RW 10 & RT 02 di Dashboard
             const periodeLabel = document.getElementById('dash-periode-label');
+            const rwBox = document.getElementById('dash-pengurus-rw');
             const pengurusMini = document.getElementById('dash-pengurus-mini');
             if (pengurusAktif) {
+                const rw = pengurusAktif.rw || DEFAULT_PENGURUS_RW;
                 if (periodeLabel) {
-                    periodeLabel.textContent = `Periode Masa Bakti: ${pengurusAktif.tahunMulai} – ${pengurusAktif.tahunSelesai}`;
+                    periodeLabel.textContent = `Periode Masa Bakti: ${pengurusAktif.tahunMulai} – ${pengurusAktif.tahunSelesai} · ${pengurusAktif.noSK || ''}`;
+                }
+                if (rwBox) {
+                    rwBox.innerHTML = `
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">${escapeHTML(rw.nomorRW || 'RW 10')}</span>
+                                    <span class="text-xs text-slate-400">${escapeHTML(rw.wilayah || '')}</span>
+                                </div>
+                                <p class="text-sm sm:text-base font-bold text-white mt-1.5">Ketua ${escapeHTML(rw.nomorRW || 'RW 10')}: ${escapeHTML(rw.ketua || '-')}</p>
+                            </div>
+                            <div class="flex flex-wrap gap-3 text-xs text-slate-300">
+                                ${rw.sekretaris ? `<div class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700"><span class="text-slate-400 block text-[10px]">Sekretaris RW</span><strong class="text-white">${escapeHTML(rw.sekretaris)}</strong></div>` : ''}
+                                ${rw.bendahara ? `<div class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700"><span class="text-slate-400 block text-[10px]">Bendahara RW</span><strong class="text-white">${escapeHTML(rw.bendahara)}</strong></div>` : ''}
+                            </div>
+                        </div>
+                    `;
                 }
                 if (pengurusMini) {
-                    const inti = pengurusAktif.anggota.slice(0, 3);
-                    pengurusMini.innerHTML = inti.length > 0
-                        ? inti.map(p => `
-                            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-                                <span class="text-[11px] font-semibold text-teal-700 block truncate">${p.jabatan}</span>
-                                <p class="text-sm font-bold text-slate-900 mt-0.5 truncate">${p.nama}</p>
-                                <span class="text-xs text-slate-500">${p.alamat}</span>
+                    const daftar = pengurusAktif.anggota.slice(0, 6);
+                    pengurusMini.innerHTML = daftar.length > 0
+                        ? daftar.map(p => `
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-[11px] font-semibold text-teal-700 block truncate">${escapeHTML(p.jabatan)}</span>
+                                    <p class="text-sm font-bold text-slate-900 mt-0.5 truncate">${escapeHTML(p.nama)}</p>
+                                </div>
+                                <span class="text-xs text-slate-500 mt-1.5">${escapeHTML(p.alamat)}${p.hp ? ` · ${escapeHTML(p.hp)}` : ''}</span>
                             </div>
                         `).join('')
-                        : `<p class="text-xs text-slate-400 col-span-3">Belum ada data pengurus aktif.</p>`;
+                        : `<p class="text-xs text-slate-400 col-span-3">Belum ada data pengurus RT aktif.</p>`;
                 }
             }
 
@@ -5205,6 +5407,151 @@ with check (true);</pre>
             }
         }
 
+        function renderPengurusOrgChart() {
+            const chartEl = document.getElementById('pengurus-org-chart');
+            const rwBadgeEl = document.getElementById('pengurus-rw-badge');
+            if (!chartEl || !pengurusAktif) return;
+
+            const rw = pengurusAktif.rw || DEFAULT_PENGURUS_RW;
+            const anggota = Array.isArray(pengurusAktif.anggota) ? pengurusAktif.anggota : [];
+            const canManagePengurus = isPengurusLoggedIn() && hasPermission('pengurus');
+
+            if (rwBadgeEl) {
+                rwBadgeEl.textContent = `${rw.nomorRW || 'RW 10'} · RT 02 (${pengurusAktif.tahunMulai}–${pengurusAktif.tahunSelesai})`;
+            }
+
+            // Kelompokkan peran RT 02 menjadi hierarki bagan organisasi
+            const pimpinanList = [];
+            const intiList = [];
+            const seksiList = [];
+
+            anggota.forEach(p => {
+                const j = (p.jabatan || '').toLowerCase();
+                if ((j.includes('ketua rt') || j.includes('wakil ketua')) && !j.includes('seksi')) {
+                    pimpinanList.push(p);
+                } else if (j.includes('sekretaris') || j.includes('bendahara')) {
+                    intiList.push(p);
+                } else {
+                    seksiList.push(p);
+                }
+            });
+
+            const renderOrgNode = (p, accent = 'default') => {
+                const cardClass = accent === 'ketua'
+                    ? 'bg-teal-50/70 border-2 border-teal-600 shadow-xs'
+                    : accent === 'inti'
+                        ? 'bg-white border border-slate-300 shadow-xs'
+                        : 'bg-slate-50 border border-slate-200';
+                const roleClass = accent === 'ketua' ? 'text-teal-800' : 'text-teal-700';
+                return `
+                    <div class="p-3.5 rounded-xl ${cardClass} text-center flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block text-[11px] font-bold uppercase tracking-wide ${roleClass}">${escapeHTML(p.jabatan)}</span>
+                            <p class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(p.nama)}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5 tabular-nums">${escapeHTML(p.alamat || '-')}${p.hp ? ` · ${escapeHTML(p.hp)}` : ''}</p>
+                        </div>
+                        ${p.tugas ? `<p class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-200/70 line-clamp-2">${escapeHTML(p.tugas)}</p>` : ''}
+                    </div>
+                `;
+            };
+
+            const totalWarga = wargaList.length;
+            const tetapCount = wargaList.filter(w => w.status === 'Tetap').length;
+            const kontrakCount = wargaList.filter(w => w.status === 'Kontrak').length;
+
+            chartEl.innerHTML = `
+                <!-- LEVEL 1: PENGURUS RW -->
+                <div class="max-w-2xl mx-auto rounded-2xl bg-slate-900 text-white p-4 sm:p-5 border border-slate-800 shadow-sm relative">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2 py-0.5 rounded bg-teal-500/20 border border-teal-500/30 text-teal-300 text-[10px] font-bold uppercase tracking-wider">Tingkat ${escapeHTML(rw.nomorRW || 'RW 10')}</span>
+                                <span class="text-[11px] text-slate-400">Periode ${escapeHTML(rw.periode || `${pengurusAktif.tahunMulai}–${pengurusAktif.tahunSelesai}`)}</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">${escapeHTML(rw.wilayah || '')}</p>
+                        </div>
+                        ${canManagePengurus ? `
+                            <button type="button" onclick="openPengurusRwModal()" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-emerald-300 cursor-pointer self-start shrink-0">
+                                <i class="fa-solid fa-pen mr-1 text-[10px]"></i>Edit RW
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <div class="mt-3 text-center">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Ketua ${escapeHTML(rw.nomorRW || 'RW 10')}</span>
+                        <h4 class="text-base sm:text-lg font-bold text-white mt-0.5">${escapeHTML(rw.ketua || '-')}</h4>
+                        <p class="text-xs text-slate-400 mt-0.5 tabular-nums">${escapeHTML(rw.alamatSekretariat || 'Perumahan Graha Gilang Purnama')}${rw.hpKetua ? ` · ${escapeHTML(rw.hpKetua)}` : ''}</p>
+                    </div>
+
+                    ${(rw.sekretaris || rw.bendahara) ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3.5 pt-3 border-t border-slate-800 text-center">
+                            <div class="p-2.5 rounded-lg bg-slate-800/70 border border-slate-700/70">
+                                <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Sekretaris ${escapeHTML(rw.nomorRW || 'RW 10')}</span>
+                                <span class="text-xs font-semibold text-slate-100 mt-0.5 block">${escapeHTML(rw.sekretaris || '-')}</span>
+                            </div>
+                            <div class="p-2.5 rounded-lg bg-slate-800/70 border border-slate-700/70">
+                                <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Bendahara ${escapeHTML(rw.nomorRW || 'RW 10')}</span>
+                                <span class="text-xs font-semibold text-slate-100 mt-0.5 block">${escapeHTML(rw.bendahara || '-')}</span>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <!-- Garis Penghubung RW ke RT -->
+                <div class="flex flex-col items-center">
+                    <div class="w-0.5 h-5 bg-teal-600/40"></div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-600">Koordinasi Wilayah RT 02</span>
+                    <div class="w-0.5 h-4 bg-teal-600/40"></div>
+                </div>
+
+                <!-- LEVEL 2: PIMPINAN RT 02 -->
+                <div class="max-w-xl mx-auto">
+                    ${pimpinanList.length > 0
+                        ? `<div class="grid grid-cols-1 ${pimpinanList.length > 1 ? 'sm:grid-cols-2' : ''} gap-3">${pimpinanList.map(p => renderOrgNode(p, 'ketua')).join('')}</div>`
+                        : `<div class="p-4 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-400">Belum ada jabatan Ketua RT 02 terdaftar.</div>`
+                    }
+                </div>
+
+                ${intiList.length > 0 ? `
+                    <!-- Garis Penghubung Pimpinan ke Staf Inti -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-0.5 h-5 bg-slate-300"></div>
+                        <div class="hidden md:block w-3/4 h-0.5 bg-slate-300"></div>
+                    </div>
+
+                    <!-- LEVEL 3: SEKRETARIS & BENDAHARA RT 02 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 ${intiList.length === 1 ? 'lg:grid-cols-1' : intiList.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'} gap-3 max-w-4xl mx-auto">
+                        ${intiList.map(p => renderOrgNode(p, 'inti')).join('')}
+                    </div>
+                ` : ''}
+
+                ${seksiList.length > 0 ? `
+                    <!-- Garis Penghubung ke Seksi-seksi -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-0.5 h-5 bg-slate-300"></div>
+                        <div class="hidden md:block w-2/3 h-0.5 bg-slate-300"></div>
+                    </div>
+
+                    <!-- LEVEL 4: SEKSI-SEKSI PELAKSANA -->
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-center mb-2.5">Seksi &amp; Bidang Pelaksana RT 02</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 ${seksiList.length === 1 ? 'lg:grid-cols-1' : seksiList.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'} gap-3 max-w-4xl mx-auto">
+                            ${seksiList.map(p => renderOrgNode(p, 'default')).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                <!-- Garis Penghubung ke Basis Warga -->
+                <div class="flex flex-col items-center">
+                    <div class="w-0.5 h-4 bg-slate-300"></div>
+                    <div class="w-full max-w-2xl px-4 py-2.5 rounded-xl bg-teal-50/60 border border-teal-200/80 text-center text-xs text-teal-900">
+                        <strong class="font-bold">Warga RT 02 / ${escapeHTML(rw.nomorRW || 'RW 10')} (Blok B &amp; Blok C)</strong>
+                        <span class="text-teal-700 block sm:inline sm:ml-2 tabular-nums">· ${totalWarga} Unit (${tetapCount} Tetap · ${kontrakCount} Kontrak)</span>
+                    </div>
+                </div>
+            `;
+        }
+
         function renderPengurusSection() {
             if (!pengurusAktif) return;
             const titleEl = document.getElementById('pengurus-periode-title');
@@ -5219,6 +5566,8 @@ with check (true);</pre>
             if (skEl) skEl.textContent = pengurusAktif.noSK || 'SK Pengurus RT 02';
             if (countEl) countEl.textContent = `${pengurusAktif.anggota.length} Pengurus`;
 
+            renderPengurusOrgChart();
+
             if (gridEl) {
                 const canManagePengurus = isPengurusLoggedIn() && hasPermission('pengurus');
                 gridEl.innerHTML = pengurusAktif.anggota.map(p => `
@@ -5226,11 +5575,11 @@ with check (true);</pre>
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-xs font-semibold text-teal-700">${p.jabatan}</span>
+                                    <span class="text-xs font-semibold text-teal-700">${escapeHTML(p.jabatan)}</span>
                                     ${p.isPaw ? `<span class="px-2 py-0.5 text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-md" title="Pengganti Antar Waktu">PAW</span>` : ''}
                                 </div>
-                                <h4 class="text-sm sm:text-base font-bold text-slate-900 mt-1">${p.nama}</h4>
-                                <p class="text-xs text-slate-600 mt-0.5 tabular-nums"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${p.alamat}${p.hp ? ` · ${p.hp}` : ''}</p>
+                                <h4 class="text-sm sm:text-base font-bold text-slate-900 mt-1">${escapeHTML(p.nama)}</h4>
+                                <p class="text-xs text-slate-600 mt-0.5 tabular-nums"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${escapeHTML(p.alamat)}${p.hp ? ` · ${escapeHTML(p.hp)}` : ''}</p>
                             </div>
                             ${canManagePengurus ? `
                                 <div class="flex items-center gap-1 shrink-0">
@@ -5246,7 +5595,7 @@ with check (true);</pre>
                                 </div>
                             ` : ''}
                         </div>
-                        ${p.tugas ? `<p class="text-xs text-slate-500 pt-2.5 border-t border-slate-100">${p.tugas}</p>` : ''}
+                        ${p.tugas ? `<p class="text-xs text-slate-500 pt-2.5 border-t border-slate-100">${escapeHTML(p.tugas)}</p>` : ''}
                     </div>
                 `).join('');
             }
@@ -5563,6 +5912,49 @@ with check (true);</pre>
             showToast('Informasi periode aktif diperbarui.');
         }
 
+        function openPengurusRwModal() {
+            const modal = document.getElementById('modal-pengurus-rw');
+            if (!modal || !pengurusAktif) return;
+            const rw = pengurusAktif.rw || DEFAULT_PENGURUS_RW;
+            document.getElementById('rw-nomor').value = rw.nomorRW || 'RW 10';
+            document.getElementById('rw-periode').value = rw.periode || `${pengurusAktif.tahunMulai} – ${pengurusAktif.tahunSelesai}`;
+            document.getElementById('rw-wilayah').value = rw.wilayah || '';
+            document.getElementById('rw-ketua').value = rw.ketua || '';
+            document.getElementById('rw-sekretaris').value = rw.sekretaris || '';
+            document.getElementById('rw-bendahara').value = rw.bendahara || '';
+            document.getElementById('rw-hp').value = rw.hpKetua || '';
+            document.getElementById('rw-alamat').value = rw.alamatSekretariat || '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePengurusRwModal() {
+            const modal = document.getElementById('modal-pengurus-rw');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function savePengurusRw(e) {
+            e.preventDefault();
+            if (!pengurusAktif) return;
+            pengurusAktif.rw = {
+                nomorRW: document.getElementById('rw-nomor').value.trim() || 'RW 10',
+                periode: document.getElementById('rw-periode').value.trim(),
+                wilayah: document.getElementById('rw-wilayah').value.trim(),
+                ketua: document.getElementById('rw-ketua').value.trim(),
+                sekretaris: document.getElementById('rw-sekretaris').value.trim(),
+                bendahara: document.getElementById('rw-bendahara').value.trim(),
+                hpKetua: document.getElementById('rw-hp').value.trim(),
+                alamatSekretariat: document.getElementById('rw-alamat').value.trim()
+            };
+            saveDataToStorage();
+            closePengurusRwModal();
+            refreshAllUI();
+            showToast('Data Pengurus RW berhasil diperbarui.');
+        }
+
         function openArsipkanPeriodeModal() {
             const modal = document.getElementById('modal-arsip-periode');
             if (!modal) return;
@@ -5626,7 +6018,8 @@ with check (true);</pre>
                 pengurusAktif = {
                     tahunMulai,
                     tahunSelesai,
-                    noSK: noSK || `SK RW 04/${tahunMulai}`,
+                    noSK: noSK || `SK RW 10/${tahunMulai}`,
+                    rw: JSON.parse(JSON.stringify(pengurusAktif.rw || DEFAULT_PENGURUS_RW)),
                     anggota: []
                 };
                 showToast('Periode lama diarsipkan. Silakan tambahkan pengurus baru.');
