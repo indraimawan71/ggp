@@ -1496,7 +1496,7 @@
         <!-- ==========================================
              TAB 7: ADMINISTRASI SURAT PENGANTAR RT
         =========================================== -->
-        <section id="tab-surat" class="tab-content hidden">
+        <section id="tab-surat" class="tab-content hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <!-- Form Input Surat -->
                 <div class="lg:col-span-5 bg-white rounded-xl p-5 sm:p-6 border border-slate-200 space-y-4">
@@ -1553,20 +1553,23 @@
 
                     <div class="flex flex-col sm:flex-row gap-2 pt-1">
                         <button type="button" onclick="simpanLogSuratDanNextNomor()" class="flex-1 py-2.5 px-3 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-semibold text-xs sm:text-sm rounded-lg transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-bookmark text-teal-700"></i> Simpan & No. Berikutnya
+                            <i class="fa-solid fa-bookmark text-teal-700"></i> Simpan &amp; No. Berikutnya
                         </button>
                         <button type="button" onclick="printSuratDocument()" class="flex-1 py-2.5 px-3 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs sm:text-sm rounded-lg transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
                         </button>
                     </div>
 
-                    <!-- Riwayat Nomor Surat Keluar -->
+                    <!-- Ringkasan Log Nomor Surat Terakhir -->
                     <div class="pt-4 border-t border-slate-100">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                                 <i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Log Nomor Surat Terakhir
                             </span>
-                            <span id="surat-counter-badge" class="text-[11px] font-mono font-semibold text-teal-700 tabular-nums">Urutan #001</span>
+                            <div class="flex items-center gap-2.5">
+                                <span id="surat-counter-badge" class="text-[11px] font-mono font-semibold text-teal-700 tabular-nums">Urutan #001</span>
+                                <button type="button" onclick="document.getElementById('surat-riwayat-section')?.scrollIntoView({ behavior: 'smooth' })" class="text-[11px] font-semibold text-slate-600 hover:text-teal-700 cursor-pointer">Lihat Semua ↓</button>
+                            </div>
                         </div>
                         <div id="surat-log-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs">
                             <!-- Rendered by JS -->
@@ -1643,7 +1646,7 @@
                                     <p class="text-slate-600">Mengetahui,</p>
                                     <p class="font-semibold">Ketua RW 10 Desa Kedungrejo</p>
                                     <div class="h-16"></div>
-                                    <p class="font-bold">( ........................................... )</p>
+                                    <p id="prev-ketua-rw" class="font-bold">( ........................................... )</p>
                                 </div>
                                 <div>
                                     <p>Kedungrejo, <span id="prev-tanggal">-</span></p>
@@ -1654,6 +1657,55 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Riwayat Lengkap Pengurusan Surat Pengantar -->
+            <div id="surat-riwayat-section" class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-folder-open text-teal-700"></i> Riwayat Pengurusan Surat Pengantar
+                            </h3>
+                            <span id="surat-riwayat-total-badge" class="px-2.5 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold tabular-nums">0 Surat</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Arsip lengkap surat pengantar warga yang pernah dibuat beserta tombol muat ulang atau cetak kembali</p>
+                    </div>
+                    <button type="button" onclick="exportSuratLogCSV()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg transition inline-flex items-center gap-2 whitespace-nowrap self-start sm:self-center cursor-pointer">
+                        <i class="fa-solid fa-file-csv text-emerald-700"></i> Ekspor CSV
+                    </button>
+                </div>
+
+                <!-- Pencarian & Filter Tahun -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-8 relative">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="surat-riwayat-search" oninput="renderSuratRiwayatTable()" placeholder="Cari nomor surat, nama warga, alamat blok, atau keperluan..." class="w-full pl-9 pr-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <select id="surat-riwayat-tahun" onchange="renderSuratRiwayatTable()" class="w-full text-sm border border-slate-200 rounded-lg px-3.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                            <option value="SEMUA">Semua Tahun</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabel Riwayat Surat -->
+                <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3 px-3.5">Tanggal</th>
+                                <th class="py-3 px-3.5">Nomor Surat</th>
+                                <th class="py-3 px-3.5">Pemohon &amp; Alamat</th>
+                                <th class="py-3 px-3.5">Keperluan Surat</th>
+                                <th class="py-3 px-3.5 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="surat-riwayat-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </section>
@@ -2059,11 +2111,21 @@
                     </datalist>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ambil Cepat dari Data Warga (Opsional)</label>
-                    <select id="pengurus-warga-picker" onchange="onPickWargaForPengurus()" class="w-full text-sm border border-slate-200 rounded-lg px-3.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
-                        <option value="">-- Ketik Manual atau Pilih Warga --</option>
-                    </select>
+                <div id="pengurus-warga-picker-box" class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-700">Cari &amp; Ambil dari Data Warga (Ketik Nama / Blok)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="pengurus-warga-search" oninput="filterWargaAutocomplete('pengurus')" onfocus="filterWargaAutocomplete('pengurus', true)" placeholder="Ketik nama warga, blok, atau no. rumah..." autocomplete="off" class="w-full text-sm border border-slate-200 rounded-lg pl-9 pr-8 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                        <button type="button" onclick="clearWargaAutocomplete('pengurus')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 w-5 h-5 flex items-center justify-center cursor-pointer" title="Bersihkan Pencarian">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                        <div id="pengurus-warga-results" class="hidden absolute left-0 right-0 top-full mt-1 z-30 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg divide-y divide-slate-100">
+                            <!-- Filtered results rendered by JS -->
+                        </div>
+                    </div>
+                    <div id="pengurus-warga-preview" class="hidden p-3 rounded-lg bg-teal-50/70 border border-teal-200 text-xs text-slate-700 space-y-1">
+                        <!-- Selected warga details rendered by JS -->
+                    </div>
                 </div>
 
                 <div>
@@ -2137,6 +2199,20 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Wilayah / Dusun &amp; Desa</label>
                     <input type="text" id="rw-wilayah" placeholder="Dsn. Baran Genitri, Desa Kedungrejo" class="w-full text-sm border border-slate-200 rounded-lg px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                </div>
+                <div id="rw-warga-picker-box" class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-700">Cari Ketua RW dari Data Warga (Opsional — Ketik Nama / Blok)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="rw-warga-search" oninput="filterWargaAutocomplete('rw')" onfocus="filterWargaAutocomplete('rw', true)" placeholder="Ketik nama warga jika Ketua RW berdomisili di RT 02..." autocomplete="off" class="w-full text-sm border border-slate-200 rounded-lg pl-9 pr-8 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                        <button type="button" onclick="clearWargaAutocomplete('rw')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 w-5 h-5 flex items-center justify-center cursor-pointer" title="Bersihkan Pencarian">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                        <div id="rw-warga-results" class="hidden absolute left-0 right-0 top-full mt-1 z-30 max-h-44 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg divide-y divide-slate-100">
+                            <!-- Filtered results rendered by JS -->
+                        </div>
+                    </div>
+                    <div id="rw-warga-preview" class="hidden p-2.5 rounded-lg bg-teal-50/70 border border-teal-200 text-xs text-slate-700"></div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ketua RW *</label>
@@ -2224,11 +2300,19 @@
                     </label>
 
                     <div id="paw-pengganti-fields" class="space-y-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ambil dari Warga Aktif (Opsional)</label>
-                            <select id="paw-warga-picker" onchange="onPickWargaForPaw()" class="w-full text-xs sm:text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white">
-                                <option value="">-- Ketik Manual atau Pilih Warga --</option>
-                            </select>
+                        <div id="paw-warga-picker-box" class="space-y-1.5">
+                            <label class="block text-xs font-semibold text-slate-700">Cari Warga Pengganti (Ketik Nama / Blok)</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="paw-warga-search" oninput="filterWargaAutocomplete('paw')" onfocus="filterWargaAutocomplete('paw', true)" placeholder="Ketik nama warga, blok, atau no. rumah..." autocomplete="off" class="w-full text-xs sm:text-sm border border-slate-200 rounded-lg pl-9 pr-8 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                                <button type="button" onclick="clearWargaAutocomplete('paw')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 w-5 h-5 flex items-center justify-center cursor-pointer" title="Bersihkan Pencarian">
+                                    <i class="fa-solid fa-xmark text-xs"></i>
+                                </button>
+                                <div id="paw-warga-results" class="hidden absolute left-0 right-0 top-full mt-1 z-30 max-h-44 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg divide-y divide-slate-100">
+                                    <!-- Filtered results rendered by JS -->
+                                </div>
+                            </div>
+                            <div id="paw-warga-preview" class="hidden p-2.5 rounded-lg bg-teal-50/70 border border-teal-200 text-xs text-slate-700"></div>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pengurus Pengganti *</label>
@@ -2591,15 +2675,15 @@
          MODAL 13: PENGATURAN SUPABASE & DEPLOY VERCEL
     =========================================== -->
     <div id="modal-supabase" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 my-auto space-y-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
-                        <i class="fa-solid fa-cloud text-base"></i>
+                        <i class="fa-solid fa-database text-base"></i>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-slate-900">Koneksi Database Supabase & Panduan Vercel</h3>
-                        <p class="text-xs text-slate-500">Sinkronkan data RT 02 / RW 10 secara real-time antar perangkat pengurus</p>
+                        <h3 class="text-base font-bold text-slate-900">Koneksi Database Supabase (Semua Tabel)</h3>
+                        <p class="text-xs text-slate-500">Sinkronkan tabel pengguna, warga, iuran, kas, pengurus, dan surat pengantar ke Supabase</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeSupabaseModal()" class="text-slate-400 hover:text-slate-700 hover:bg-slate-100 w-8 h-8 rounded-lg flex items-center justify-center transition cursor-pointer" aria-label="Tutup">
@@ -2627,7 +2711,7 @@
                             <i class="fa-solid fa-cloud-arrow-down mr-1 text-teal-700"></i> Tarik Data Cloud
                         </button>
                         <button type="button" onclick="pushToSupabase(true)" id="btn-sb-push" class="hidden px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer">
-                            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Kirim Data ke Cloud
+                            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Kirim Semua ke Cloud
                         </button>
                     </div>
                 </div>
@@ -2639,45 +2723,213 @@
                     <div class="flex items-center gap-2 ml-auto">
                         <button type="button" onclick="closeSupabaseModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">Tutup</button>
                         <button type="submit" class="px-5 py-2 text-xs sm:text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white rounded-lg cursor-pointer inline-flex items-center gap-1.5">
-                            <i class="fa-solid fa-plug"></i> Simpan & Hubungkan Supabase
+                            <i class="fa-solid fa-plug"></i> Simpan & Hubungkan Semua Tabel
                         </button>
                     </div>
                 </div>
             </form>
 
+            <!-- Status Koneksi Setiap Tabel Database -->
+            <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-table-list text-teal-700"></i> Status Koneksi Tabel Database (11 Tabel)
+                    </span>
+                    <span id="sb-tables-summary-badge" class="px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 tabular-nums">Mode Lokal</span>
+                </div>
+                <div id="sb-tables-status-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
             <!-- Langkah Setup Supabase SQL & Deploy Vercel -->
             <div class="pt-3 border-t border-slate-200 space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">1. Skrip SQL Tabel Supabase (SQL Editor)</span>
-                    <button type="button" onclick="copySupabaseSQL()" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-medium cursor-pointer inline-flex items-center gap-1">
-                        <i class="fa-regular fa-copy"></i> Salin SQL
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold text-slate-800 uppercase tracking-wider block">1. Skrip SQL Lengkap Semua Tabel (Supabase SQL Editor)</span>
+                        <span class="text-[11px] text-slate-500">Membuat tabel pengguna, warga, riwayat warga, tarif, transaksi kas, pengurus RW/RT, riwayat pengurus, PAW &amp; surat pengantar</span>
+                    </div>
+                    <button type="button" onclick="copySupabaseSQL()" class="px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-medium cursor-pointer inline-flex items-center gap-1 shrink-0">
+                        <i class="fa-regular fa-copy"></i> Salin Semua SQL
                     </button>
                 </div>
-                <pre id="supabase-sql-code" class="p-3 rounded-lg bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto leading-relaxed">create table if not exists public.rt02_ggp_store (
+                <pre id="supabase-sql-code" class="p-3 rounded-lg bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-60 overflow-y-auto leading-relaxed">-- 1. Tabel Akun Pengguna & Role Login
+create table if not exists public.pengguna (
+  id text primary key,
+  fullname text not null,
+  username text unique not null,
+  password text not null,
+  role text not null,
+  permissions jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 2. Tabel Data Warga & Status Iuran
+create table if not exists public.warga (
+  id text primary key,
+  nama text not null,
+  blok text not null,
+  nomor text not null,
+  hp text default '',
+  status text not null default 'Tetap',
+  status_kk text not null default 'Sudah Pindah KK Perumahan',
+  tgl_masuk text default '',
+  ket_masuk text default '',
+  iuran text not null default 'Belum',
+  bayar_detail jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.warga add column if not exists ket_masuk text default '';
+
+-- 3. Tabel Riwayat Mutasi Warga (Masuk / Pindah)
+create table if not exists public.riwayat_warga (
+  id text primary key,
+  jenis text not null,
+  tanggal text default '',
+  blok text default '',
+  nomor text default '',
+  nama text not null,
+  status text default '',
+  keterangan text default '',
+  updated_at timestamptz not null default now()
+);
+
+-- 4. Tabel Master Tarif Iuran
+create table if not exists public.tarif_iuran (
+  id text primary key,
+  nama text not null,
+  nominal numeric not null default 0,
+  kas text not null default 'Kas Bapak2',
+  sifat text not null default 'Rutin Bulanan',
+  updated_at timestamptz not null default now()
+);
+
+-- 5. Tabel Transaksi Kas Bapak-bapak & Ibu-ibu
+create table if not exists public.transaksi_kas (
+  id text primary key,
+  tanggal text not null,
+  kas text not null,
+  jenis text not null,
+  pos text not null default 'Umum',
+  keterangan text default '',
+  nominal numeric not null default 0,
+  is_saldo_awal boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+-- 6. Tabel Pengaturan Periode & SK Pengurus RT
+create table if not exists public.pengaturan_periode (
+  id text primary key,
+  tahun_mulai text not null,
+  tahun_selesai text not null,
+  no_sk text default '',
+  updated_at timestamptz not null default now()
+);
+
+-- 7. Tabel Pengurus RW
+create table if not exists public.pengurus_rw (
+  id text primary key,
+  nomor_rw text not null default 'RW 10',
+  wilayah text default '',
+  periode text default '',
+  ketua text not null default '',
+  sekretaris text default '',
+  bendahara text default '',
+  hp_ketua text default '',
+  alamat_sekretariat text default '',
+  updated_at timestamptz not null default now()
+);
+
+-- 8. Tabel Pengurus RT Aktif
+create table if not exists public.pengurus_rt (
+  id text primary key,
+  jabatan text not null,
+  nama text not null,
+  alamat text default '',
+  hp text default '',
+  tugas text default '',
+  is_paw boolean not null default false,
+  urutan integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+-- 9. Tabel Arsip Riwayat Pengurus RT
+create table if not exists public.riwayat_pengurus (
+  id text primary key,
+  tahun_mulai text not null,
+  tahun_selesai text not null,
+  no_sk text default '',
+  anggota jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- 10. Tabel Pergantian Antar Waktu (PAW) Pengurus
+create table if not exists public.paw_pengurus (
+  id text primary key,
+  periode text default '',
+  jabatan text not null,
+  nama_lama text not null,
+  alamat_lama text default '',
+  tanggal text default '',
+  alasan text default '',
+  keterangan text default '',
+  nama_pengganti text default '',
+  updated_at timestamptz not null default now()
+);
+
+-- 11. Tabel Riwayat Pengurusan Surat Pengantar
+create table if not exists public.surat_pengantar_log (
+  id text primary key,
+  nomor text not null,
+  urut integer not null default 1,
+  tahun integer not null default 2026,
+  warga_id text default '',
+  nama_warga text not null,
+  alamat text default '',
+  status_warga text default '',
+  nik text default '',
+  ttl text default '',
+  pekerjaan text default '',
+  keperluan text default '',
+  ketua text default '',
+  tanggal text default '',
+  created_at text default '',
+  updated_at timestamptz not null default now()
+);
+
+-- 12. Tabel Snapshot Cadangan (Kompatibilitas)
+create table if not exists public.rt02_ggp_store (
   id text primary key,
   payload jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
 
-alter table public.rt02_ggp_store enable row level security;
-
+-- Aktifkan RLS & Izin Akses Untuk Semua Tabel
 grant usage on schema public to anon, authenticated;
-grant select, insert, update, delete on table public.rt02_ggp_store to anon, authenticated;
-
-drop policy if exists "Allow public read write rt02" on public.rt02_ggp_store;
-create policy "Allow public read write rt02"
-on public.rt02_ggp_store
-for all
-to anon, authenticated
-using (true)
-with check (true);</pre>
+do $$
+declare
+  tbl text;
+begin
+  foreach tbl in array array[
+    'pengguna', 'warga', 'riwayat_warga', 'tarif_iuran',
+    'transaksi_kas', 'pengaturan_periode', 'pengurus_rw',
+    'pengurus_rt', 'riwayat_pengurus', 'paw_pengurus',
+    'surat_pengantar_log', 'rt02_ggp_store'
+  ]
+  loop
+    execute format('alter table public.%I enable row level security;', tbl);
+    execute format('grant select, insert, update, delete on table public.%I to anon, authenticated;', tbl);
+    execute format('drop policy if exists "Allow public access %s" on public.%I;', tbl, tbl);
+    execute format('create policy "Allow public access %s" on public.%I for all to anon, authenticated using (true) with check (true);', tbl, tbl);
+  end loop;
+end $$;</pre>
 
                 <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 space-y-1">
-                    <p class="font-semibold"><i class="fa-solid fa-rocket text-teal-700 mr-1"></i> 2. Cara Deploy Aplikasi ke Vercel (Gratis):</p>
+                    <p class="font-semibold"><i class="fa-solid fa-rocket text-teal-700 mr-1"></i> 2. Cara Menghubungkan &amp; Deploy:</p>
                     <ol class="list-decimal ml-4 space-y-0.5 text-[11px] text-slate-600">
-                        <li>Unduh / ekspor file aplikasi ini dan pastikan nama file utamanya adalah <strong>index.html</strong> di dalam satu folder proyek (atau unggah ke repository <strong>GitHub</strong>).</li>
-                        <li>Buka <strong>vercel.com</strong> &rarr; klik <strong>Add New Project</strong> &rarr; impor repository GitHub Anda (Framework Preset: <em>Other</em>, Build Command: kosongkan, Output Directory: <code>.</code>) lalu klik <strong>Deploy</strong>.</li>
-                        <li>Setelah aplikasi online di domain <code>*.vercel.app</code>, buka menu <strong>Koneksi Supabase</strong> ini dan masukkan <strong>Project URL</strong> serta <strong>Anon Key</strong> Supabase Anda.</li>
+                        <li>Buka dashboard <strong>Supabase</strong> &rarr; menu <strong>SQL Editor</strong> &rarr; klik <strong>New Query</strong> &rarr; tempel skrip SQL di atas lalu klik <strong>Run</strong>.</li>
+                        <li>Buka menu <strong>Project Settings &rarr; API</strong>, salin <strong>Project URL</strong> dan <strong>anon public key</strong>, tempel pada form di atas, lalu klik <strong>Simpan &amp; Hubungkan Semua Tabel</strong>.</li>
+                        <li>Jika hosting di <strong>Vercel</strong> lewat GitHub, pastikan file terbaru sudah di-push agar semua perubahan langsung aktif di domain <code>*.vercel.app</code>.</li>
                     </ol>
                 </div>
             </div>
@@ -3181,8 +3433,25 @@ with check (true);</pre>
         }
 
         // ==========================================
-        // INTEGRASI SUPABASE CLOUD SYNC & VERCEL
+        // INTEGRASI SUPABASE MULTI-TABEL & LEGACY FALLBACK
         // ==========================================
+        const SUPABASE_TABLES_META = [
+            { name: 'pengguna', label: 'Pengguna & Role' },
+            { name: 'warga', label: 'Data Warga' },
+            { name: 'riwayat_warga', label: 'Mutasi Warga' },
+            { name: 'tarif_iuran', label: 'Tarif Iuran' },
+            { name: 'transaksi_kas', label: 'Transaksi Kas' },
+            { name: 'pengaturan_periode', label: 'Periode & SK RT' },
+            { name: 'pengurus_rw', label: 'Pengurus RW' },
+            { name: 'pengurus_rt', label: 'Pengurus RT' },
+            { name: 'riwayat_pengurus', label: 'Arsip Pengurus' },
+            { name: 'paw_pengurus', label: 'Riwayat PAW' },
+            { name: 'surat_pengantar_log', label: 'Surat Pengantar' }
+        ];
+
+        let supabaseSyncMode = 'none'; // 'none' | 'multi_table' | 'legacy_blob'
+        let supabaseTableStatus = {};
+
         function normalizeSupabaseUrl(rawUrl) {
             return (rawUrl || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
         }
@@ -3206,10 +3475,422 @@ with check (true);</pre>
             return null;
         }
 
+        function persistLocalCacheOnly() {
+            localStorage.setItem(STORAGE_WARGA_KEY, JSON.stringify(wargaList));
+            localStorage.setItem(STORAGE_RIWAYAT_WARGA_KEY, JSON.stringify(riwayatWargaList));
+            localStorage.setItem(STORAGE_TRX_KEY, JSON.stringify(transaksiList));
+            localStorage.setItem(STORAGE_TARIF_KEY, JSON.stringify(tarifList));
+            localStorage.setItem(STORAGE_PENGURUS_KEY, JSON.stringify(pengurusAktif));
+            localStorage.setItem(STORAGE_RIWAYAT_PENGURUS_KEY, JSON.stringify(riwayatPengurusList));
+            localStorage.setItem(STORAGE_PAW_PENGURUS_KEY, JSON.stringify(pawPengurusList));
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(userAccounts));
+            localStorage.setItem(STORAGE_SURAT_LOG_KEY, JSON.stringify(suratLogList));
+        }
+
+        function getLocalTableRowCount(tableName) {
+            if (tableName === 'pengguna') return userAccounts.length;
+            if (tableName === 'warga') return wargaList.length;
+            if (tableName === 'riwayat_warga') return riwayatWargaList.length;
+            if (tableName === 'tarif_iuran') return tarifList.length;
+            if (tableName === 'transaksi_kas') return transaksiList.length;
+            if (tableName === 'pengaturan_periode') return pengurusAktif ? 1 : 0;
+            if (tableName === 'pengurus_rw') return pengurusAktif?.rw ? 1 : 0;
+            if (tableName === 'pengurus_rt') return pengurusAktif?.anggota?.length || 0;
+            if (tableName === 'riwayat_pengurus') return riwayatPengurusList.length;
+            if (tableName === 'paw_pengurus') return pawPengurusList.length;
+            if (tableName === 'surat_pengantar_log') return suratLogList.length;
+            return 0;
+        }
+
+        function renderSupabaseTablesStatus() {
+            const grid = document.getElementById('sb-tables-status-grid');
+            const summaryBadge = document.getElementById('sb-tables-summary-badge');
+            if (!grid) return;
+
+            const connectedCount = SUPABASE_TABLES_META.filter(t => supabaseTableStatus[t.name]?.ok).length;
+            if (summaryBadge) {
+                if (supabaseSyncMode === 'multi_table') {
+                    summaryBadge.className = 'px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800 tabular-nums';
+                    summaryBadge.textContent = `${connectedCount}/${SUPABASE_TABLES_META.length} Tabel Cloud Aktif`;
+                } else if (supabaseSyncMode === 'legacy_blob') {
+                    summaryBadge.className = 'px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800 tabular-nums';
+                    summaryBadge.textContent = 'Mode Snapshot Tunggal (Jalankan SQL 11 Tabel)';
+                } else {
+                    summaryBadge.className = 'px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 tabular-nums';
+                    summaryBadge.textContent = 'Mode Lokal';
+                }
+            }
+
+            grid.innerHTML = SUPABASE_TABLES_META.map(meta => {
+                const st = supabaseTableStatus[meta.name];
+                const localCount = getLocalTableRowCount(meta.name);
+                let pillText = 'Lokal';
+                let pillCls = 'bg-slate-100 text-slate-600 border-slate-200';
+                let countText = `${localCount} data`;
+
+                if (st) {
+                    if (st.ok) {
+                        pillText = 'Terhubung';
+                        pillCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                        countText = `${st.count} baris`;
+                    } else if (st.errorCode === '42P01' || st.errorCode === 'PGRST205') {
+                        pillText = 'Belum Dibuat';
+                        pillCls = 'bg-amber-50 text-amber-800 border-amber-200';
+                    } else if (st.errorCode === '42501') {
+                        pillText = 'Perlu Izin';
+                        pillCls = 'bg-rose-50 text-rose-700 border-rose-200';
+                    } else {
+                        pillText = 'Error';
+                        pillCls = 'bg-rose-50 text-rose-700 border-rose-200';
+                    }
+                }
+
+                return `
+                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-col justify-between gap-1.5">
+                        <div class="flex items-start justify-between gap-1">
+                            <span class="text-[11px] font-bold text-slate-800 truncate">${escapeHTML(meta.label)}</span>
+                            <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold shrink-0 ${pillCls}">${pillText}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-1 text-[10px]">
+                            <code class="text-slate-500 font-mono truncate">${meta.name}</code>
+                            <span class="text-slate-600 font-semibold tabular-nums shrink-0">${countText}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function mapUserToDb(u) {
+            return {
+                id: u.id,
+                fullname: u.fullname || '',
+                username: (u.username || '').toLowerCase(),
+                password: u.password || '',
+                role: u.role || 'Sekretaris',
+                permissions: Array.isArray(u.permissions) ? u.permissions : [],
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapUserFromDb(row) {
+            return {
+                id: row.id,
+                fullname: row.fullname || '',
+                username: (row.username || '').toLowerCase(),
+                password: row.password || '',
+                role: row.role || 'Sekretaris',
+                permissions: Array.isArray(row.permissions) ? row.permissions : []
+            };
+        }
+
+        function mapWargaToDb(w) {
+            return {
+                id: w.id,
+                nama: w.nama || '',
+                blok: w.blok || 'Blok B',
+                nomor: w.nomor || '01',
+                hp: w.hp || '',
+                status: w.status || 'Tetap',
+                status_kk: w.statusKK || 'Sudah Pindah KK Perumahan',
+                tgl_masuk: w.tglMasuk || '',
+                ket_masuk: w.ketMasuk || '',
+                iuran: w.iuran || 'Belum',
+                bayar_detail: w.bayarDetail || {},
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapWargaFromDb(row) {
+            return {
+                id: row.id,
+                nama: row.nama || '',
+                blok: row.blok || 'Blok B',
+                nomor: row.nomor || '01',
+                hp: row.hp || '',
+                status: row.status || 'Tetap',
+                statusKK: row.status_kk || 'Sudah Pindah KK Perumahan',
+                tglMasuk: row.tgl_masuk || '',
+                ketMasuk: row.ket_masuk || '',
+                iuran: row.iuran || 'Belum',
+                bayarDetail: row.bayar_detail && typeof row.bayar_detail === 'object' ? row.bayar_detail : {}
+            };
+        }
+
+        function mapRiwayatWargaToDb(r) {
+            return {
+                id: r.id,
+                jenis: r.jenis || 'Pendatang / Masuk',
+                tanggal: r.tanggal || '',
+                blok: r.blok || '',
+                nomor: r.nomor || '',
+                nama: r.nama || '',
+                status: r.status || '',
+                keterangan: r.keterangan || '',
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapRiwayatWargaFromDb(row) {
+            return {
+                id: row.id,
+                jenis: row.jenis || 'Pendatang / Masuk',
+                tanggal: row.tanggal || '',
+                blok: row.blok || '',
+                nomor: row.nomor || '',
+                nama: row.nama || '',
+                status: row.status || '',
+                keterangan: row.keterangan || ''
+            };
+        }
+
+        function mapTarifToDb(t) {
+            return {
+                id: t.id,
+                nama: t.nama || '',
+                nominal: Number(t.nominal) || 0,
+                kas: t.kas || 'Kas Bapak2',
+                sifat: t.sifat || 'Rutin Bulanan',
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapTarifFromDb(row) {
+            return {
+                id: row.id,
+                nama: row.nama || '',
+                nominal: Number(row.nominal) || 0,
+                kas: row.kas || 'Kas Bapak2',
+                sifat: row.sifat || 'Rutin Bulanan'
+            };
+        }
+
+        function mapTransaksiToDb(t) {
+            return {
+                id: t.id,
+                tanggal: t.tanggal || '',
+                kas: t.kas || 'Kas Bapak2',
+                jenis: t.jenis || 'Pemasukan',
+                pos: t.pos || 'Umum',
+                keterangan: t.keterangan || '',
+                nominal: Number(t.nominal) || 0,
+                is_saldo_awal: Boolean(t.isSaldoAwal),
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapTransaksiFromDb(row) {
+            return {
+                id: row.id,
+                tanggal: row.tanggal || '',
+                kas: row.kas || 'Kas Bapak2',
+                jenis: row.jenis || 'Pemasukan',
+                pos: row.pos || 'Umum',
+                keterangan: row.keterangan || '',
+                nominal: Number(row.nominal) || 0,
+                isSaldoAwal: Boolean(row.is_saldo_awal)
+            };
+        }
+
+        function mapPengaturanPeriodeToDb() {
+            const p = pengurusAktif || DEFAULT_PENGURUS_DATA;
+            return [{
+                id: 'periode_aktif',
+                tahun_mulai: p.tahunMulai || '2025',
+                tahun_selesai: p.tahunSelesai || '2028',
+                no_sk: p.noSK || '',
+                updated_at: new Date().toISOString()
+            }];
+        }
+
+        function mapPengurusRwToDb() {
+            const rw = (pengurusAktif && pengurusAktif.rw) ? pengurusAktif.rw : DEFAULT_PENGURUS_RW;
+            return [{
+                id: 'rw_10',
+                nomor_rw: rw.nomorRW || 'RW 10',
+                wilayah: rw.wilayah || '',
+                periode: rw.periode || '',
+                ketua: rw.ketua || '',
+                sekretaris: rw.sekretaris || '',
+                bendahara: rw.bendahara || '',
+                hp_ketua: rw.hpKetua || '',
+                alamat_sekretariat: rw.alamatSekretariat || '',
+                updated_at: new Date().toISOString()
+            }];
+        }
+
+        function mapPengurusRtToDb(p, idx) {
+            return {
+                id: p.id,
+                jabatan: p.jabatan || '',
+                nama: p.nama || '',
+                alamat: p.alamat || '',
+                hp: p.hp || '',
+                tugas: p.tugas || '',
+                is_paw: Boolean(p.isPaw),
+                urutan: idx,
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapPengurusRtFromDb(row) {
+            return {
+                id: row.id,
+                jabatan: row.jabatan || '',
+                nama: row.nama || '',
+                alamat: row.alamat || '',
+                hp: row.hp || '',
+                tugas: row.tugas || '',
+                isPaw: Boolean(row.is_paw)
+            };
+        }
+
+        function mapRiwayatPengurusToDb(r) {
+            return {
+                id: r.id,
+                tahun_mulai: r.tahunMulai || '',
+                tahun_selesai: r.tahunSelesai || '',
+                no_sk: r.noSK || '',
+                anggota: Array.isArray(r.anggota) ? r.anggota : [],
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapRiwayatPengurusFromDb(row) {
+            return {
+                id: row.id,
+                tahunMulai: row.tahun_mulai || '',
+                tahunSelesai: row.tahun_selesai || '',
+                noSK: row.no_sk || '',
+                anggota: Array.isArray(row.anggota) ? row.anggota : []
+            };
+        }
+
+        function mapPawPengurusToDb(p) {
+            return {
+                id: p.id,
+                periode: p.periode || '',
+                jabatan: p.jabatan || '',
+                nama_lama: p.namaLama || '',
+                alamat_lama: p.alamatLama || '',
+                tanggal: p.tanggal || '',
+                alasan: p.alasan || '',
+                keterangan: p.keterangan || '',
+                nama_pengganti: p.namaPengganti || '',
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapPawPengurusFromDb(row) {
+            return {
+                id: row.id,
+                periode: row.periode || '',
+                jabatan: row.jabatan || '',
+                namaLama: row.nama_lama || '',
+                alamatLama: row.alamat_lama || '',
+                tanggal: row.tanggal || '',
+                alasan: row.alasan || '',
+                keterangan: row.keterangan || '',
+                namaPengganti: row.nama_pengganti || ''
+            };
+        }
+
+        function mapSuratLogToDb(s) {
+            return {
+                id: s.id,
+                nomor: s.nomor || '',
+                urut: Number(s.urut) || 1,
+                tahun: Number(s.tahun) || new Date().getFullYear(),
+                warga_id: s.wargaId || '',
+                nama_warga: s.namaWarga || '',
+                alamat: s.alamat || '',
+                status_warga: s.statusWarga || '',
+                nik: s.nik || '',
+                ttl: s.ttl || '',
+                pekerjaan: s.pekerjaan || '',
+                keperluan: s.keperluan || '',
+                ketua: s.ketua || '',
+                tanggal: s.tanggal || '',
+                created_at: s.createdAt || new Date().toISOString(),
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapSuratLogFromDb(row) {
+            return {
+                id: row.id,
+                nomor: row.nomor || '',
+                urut: Number(row.urut) || 1,
+                tahun: Number(row.tahun) || new Date().getFullYear(),
+                wargaId: row.warga_id || '',
+                namaWarga: row.nama_warga || '',
+                alamat: row.alamat || '',
+                statusWarga: row.status_warga || '',
+                nik: row.nik || '',
+                ttl: row.ttl || '',
+                pekerjaan: row.pekerjaan || '',
+                keperluan: row.keperluan || '',
+                ketua: row.ketua || '',
+                tanggal: row.tanggal || '',
+                createdAt: row.created_at || ''
+            };
+        }
+
+        function getTableSyncEntries() {
+            const anggotaRt = Array.isArray(pengurusAktif?.anggota) ? pengurusAktif.anggota : [];
+            return [
+                { name: 'pengguna', rows: userAccounts.map(mapUserToDb), allowEmptyDelete: false },
+                { name: 'warga', rows: wargaList.map(mapWargaToDb), allowEmptyDelete: true },
+                { name: 'riwayat_warga', rows: riwayatWargaList.map(mapRiwayatWargaToDb), allowEmptyDelete: true },
+                { name: 'tarif_iuran', rows: tarifList.map(mapTarifToDb), allowEmptyDelete: true },
+                { name: 'transaksi_kas', rows: transaksiList.map(mapTransaksiToDb), allowEmptyDelete: true },
+                { name: 'pengaturan_periode', rows: mapPengaturanPeriodeToDb(), allowEmptyDelete: false },
+                { name: 'pengurus_rw', rows: mapPengurusRwToDb(), allowEmptyDelete: false },
+                { name: 'pengurus_rt', rows: anggotaRt.map((p, idx) => mapPengurusRtToDb(p, idx)), allowEmptyDelete: true },
+                { name: 'riwayat_pengurus', rows: riwayatPengurusList.map(mapRiwayatPengurusToDb), allowEmptyDelete: true },
+                { name: 'paw_pengurus', rows: pawPengurusList.map(mapPawPengurusToDb), allowEmptyDelete: true },
+                { name: 'surat_pengantar_log', rows: suratLogList.map(mapSuratLogToDb), allowEmptyDelete: true }
+            ];
+        }
+
+        async function syncSingleSupabaseTable(tableName, rows, allowEmptyDelete = true) {
+            if (rows.length > 0) {
+                const { error: upsertErr } = await supabaseClient
+                    .from(tableName)
+                    .upsert(rows, { onConflict: 'id' });
+                if (upsertErr) return { ok: false, error: upsertErr };
+            }
+
+            const { data: existingRows, error: listErr } = await supabaseClient
+                .from(tableName)
+                .select('id');
+            if (listErr) return { ok: false, error: listErr };
+
+            const keepIds = new Set(rows.map(r => r.id));
+            const staleIds = (existingRows || []).map(r => r.id).filter(id => !keepIds.has(id));
+
+            if (staleIds.length > 0 && (rows.length > 0 || allowEmptyDelete)) {
+                for (let i = 0; i < staleIds.length; i += 100) {
+                    const chunk = staleIds.slice(i, i + 100);
+                    const { error: delErr } = await supabaseClient
+                        .from(tableName)
+                        .delete()
+                        .in('id', chunk);
+                    if (delErr) return { ok: false, error: delErr };
+                }
+            }
+
+            supabaseTableStatus[tableName] = { ok: true, count: rows.length };
+            return { ok: true };
+        }
+
         function updateSupabaseStatusUI(connected, labelText = '', errorDetail = '') {
             isSupabaseConnected = connected;
-            if (connected) lastSupabaseErrorMsg = '';
-            else if (errorDetail) lastSupabaseErrorMsg = errorDetail;
+            if (!connected) {
+                supabaseSyncMode = 'none';
+                if (errorDetail) lastSupabaseErrorMsg = errorDetail;
+            } else {
+                lastSupabaseErrorMsg = '';
+            }
 
             const dotEl = document.getElementById('supabase-status-dot');
             const textEl = document.getElementById('supabase-status-text');
@@ -3219,9 +3900,14 @@ with check (true);</pre>
             const btnDisc = document.getElementById('btn-sb-disconnect');
 
             if (connected) {
-                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-                if (textEl) textEl.textContent = labelText || 'Supabase Cloud Aktif';
-                if (bannerMsg) bannerMsg.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> <strong>Terhubung ke Supabase Cloud!</strong> Setiap perubahan data otomatis tersinkron ke server.`;
+                const isMulti = supabaseSyncMode === 'multi_table';
+                if (dotEl) dotEl.className = `w-2 h-2 rounded-full ${isMulti ? 'bg-emerald-400' : 'bg-amber-400'} shrink-0`;
+                if (textEl) textEl.textContent = labelText || (isMulti ? 'Supabase 11 Tabel Aktif' : 'Supabase (Mode Tunggal)');
+                if (bannerMsg) {
+                    bannerMsg.innerHTML = isMulti
+                        ? `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> <strong>Terhubung ke Semua Tabel Supabase (11/11)!</strong> Data pengguna, warga, kas, tarif, pengurus &amp; surat otomatis tersinkron.`
+                        : `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> <strong>Terhubung (Tabel Lama):</strong> Agar semua tabel (<code>pengguna</code>, <code>warga</code>, dll.) muncul terpisah, salin &amp; jalankan <strong>Skrip SQL Lengkap</strong> di bawah.`;
+                }
                 if (btnPull) btnPull.classList.remove('hidden');
                 if (btnPush) btnPush.classList.remove('hidden');
                 if (btnDisc) btnDisc.classList.remove('hidden');
@@ -3242,11 +3928,146 @@ with check (true);</pre>
                 if (btnPush) btnPush.classList.add('hidden');
                 if (btnDisc) btnDisc.classList.toggle('hidden', !cfg);
             }
+            renderSupabaseTablesStatus();
+        }
+
+        async function fetchAllNormalizedTables() {
+            const results = await Promise.all(
+                SUPABASE_TABLES_META.map(async (meta) => {
+                    const query = meta.name === 'pengurus_rt'
+                        ? supabaseClient.from(meta.name).select('*').order('urutan', { ascending: true })
+                        : supabaseClient.from(meta.name).select('*');
+                    const { data, error } = await query;
+                    return { name: meta.name, data: data || [], error };
+                })
+            );
+
+            const statusMap = {};
+            const dataMap = {};
+            let missingCount = 0;
+            let firstFatalError = null;
+
+            results.forEach(res => {
+                if (res.error) {
+                    statusMap[res.name] = {
+                        ok: false,
+                        count: 0,
+                        errorCode: res.error.code || '',
+                        errorMsg: res.error.message || ''
+                    };
+                    if (res.error.code === '42P01' || res.error.code === 'PGRST205') {
+                        missingCount++;
+                    } else if (!firstFatalError) {
+                        firstFatalError = res.error;
+                    }
+                } else {
+                    statusMap[res.name] = { ok: true, count: res.data.length };
+                    dataMap[res.name] = res.data;
+                }
+            });
+
+            supabaseTableStatus = statusMap;
+            return { results, statusMap, dataMap, missingCount, firstFatalError };
+        }
+
+        function applyNormalizedTablesToState(dataMap) {
+            const isDbInitialized = (Array.isArray(dataMap.pengaturan_periode) && dataMap.pengaturan_periode.length > 0)
+                || (Array.isArray(dataMap.pengurus_rw) && dataMap.pengurus_rw.length > 0);
+
+            if (Array.isArray(dataMap.pengguna) && dataMap.pengguna.length > 0) {
+                userAccounts = dataMap.pengguna.map(mapUserFromDb);
+                if (currentUser) {
+                    const refreshedUser = userAccounts.find(u => u.id === currentUser.id);
+                    if (refreshedUser) currentUser = refreshedUser;
+                }
+            }
+            if (Array.isArray(dataMap.warga) && (isDbInitialized || dataMap.warga.length > 0)) {
+                wargaList = dataMap.warga.map(mapWargaFromDb);
+            }
+            if (Array.isArray(dataMap.riwayat_warga) && (isDbInitialized || dataMap.riwayat_warga.length > 0)) {
+                riwayatWargaList = dataMap.riwayat_warga
+                    .map(mapRiwayatWargaFromDb)
+                    .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+            }
+            if (Array.isArray(dataMap.tarif_iuran) && (isDbInitialized || dataMap.tarif_iuran.length > 0)) {
+                tarifList = dataMap.tarif_iuran.map(mapTarifFromDb);
+            }
+            if (Array.isArray(dataMap.transaksi_kas) && (isDbInitialized || dataMap.transaksi_kas.length > 0)) {
+                transaksiList = dataMap.transaksi_kas
+                    .map(mapTransaksiFromDb)
+                    .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || '') || (b.id || '').localeCompare(a.id || ''));
+            }
+
+            const periodeRow = Array.isArray(dataMap.pengaturan_periode) && dataMap.pengaturan_periode.length > 0
+                ? dataMap.pengaturan_periode[0]
+                : null;
+            const rwRow = Array.isArray(dataMap.pengurus_rw) && dataMap.pengurus_rw.length > 0
+                ? dataMap.pengurus_rw[0]
+                : null;
+            const rtRows = Array.isArray(dataMap.pengurus_rt) && (isDbInitialized || dataMap.pengurus_rt.length > 0)
+                ? dataMap.pengurus_rt.map(mapPengurusRtFromDb)
+                : (pengurusAktif?.anggota || JSON.parse(JSON.stringify(DEFAULT_PENGURUS_DATA.anggota)));
+
+            pengurusAktif = {
+                tahunMulai: periodeRow ? periodeRow.tahun_mulai : (pengurusAktif?.tahunMulai || DEFAULT_PENGURUS_DATA.tahunMulai),
+                tahunSelesai: periodeRow ? periodeRow.tahun_selesai : (pengurusAktif?.tahunSelesai || DEFAULT_PENGURUS_DATA.tahunSelesai),
+                noSK: periodeRow ? periodeRow.no_sk : (pengurusAktif?.noSK || DEFAULT_PENGURUS_DATA.noSK),
+                rw: rwRow ? {
+                    nomorRW: rwRow.nomor_rw || 'RW 10',
+                    wilayah: rwRow.wilayah || '',
+                    periode: rwRow.periode || '',
+                    ketua: rwRow.ketua || '',
+                    sekretaris: rwRow.sekretaris || '',
+                    bendahara: rwRow.bendahara || '',
+                    hpKetua: rwRow.hp_ketua || '',
+                    alamatSekretariat: rwRow.alamat_sekretariat || ''
+                } : (pengurusAktif?.rw || JSON.parse(JSON.stringify(DEFAULT_PENGURUS_RW))),
+                anggota: rtRows
+            };
+
+            if (Array.isArray(dataMap.riwayat_pengurus) && (isDbInitialized || dataMap.riwayat_pengurus.length > 0)) {
+                riwayatPengurusList = dataMap.riwayat_pengurus
+                    .map(mapRiwayatPengurusFromDb)
+                    .sort((a, b) => (b.tahunMulai || '').localeCompare(a.tahunMulai || ''));
+            }
+            if (Array.isArray(dataMap.paw_pengurus) && (isDbInitialized || dataMap.paw_pengurus.length > 0)) {
+                pawPengurusList = dataMap.paw_pengurus
+                    .map(mapPawPengurusFromDb)
+                    .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+            }
+            if (Array.isArray(dataMap.surat_pengantar_log) && (isDbInitialized || dataMap.surat_pengantar_log.length > 0)) {
+                suratLogList = dataMap.surat_pengantar_log
+                    .map(mapSuratLogFromDb)
+                    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '') || (b.urut || 0) - (a.urut || 0));
+            }
+
+            persistLocalCacheOnly();
+            return isDbInitialized;
+        }
+
+        function handleSupabaseErrorResponse(error, notifyOnError = false) {
+            let friendlyMsg = error.message || 'Gagal terhubung ke Supabase.';
+            let shortLabel = 'Error Supabase';
+            if (error.code === '42P01' || error.code === 'PGRST205') {
+                shortLabel = 'Tabel Belum Dibuat';
+                friendlyMsg = 'Tabel database belum dibuat di Supabase. Salin Skrip SQL Lengkap di bawah lalu jalankan di SQL Editor Supabase.';
+            } else if (error.code === '42501') {
+                shortLabel = 'Perlu Izin SQL Supabase';
+                friendlyMsg = 'Tabel Supabase perlu izin GRANT & Policy RLS. Jalankan ulang Skrip SQL Lengkap di SQL Editor Supabase.';
+            } else if (/invalid api key|jwt|apikey/i.test(error.message || '')) {
+                shortLabel = 'API Key Salah';
+                friendlyMsg = 'Supabase Anon Public Key tidak valid. Salin ulang key dari Project Settings → API.';
+            }
+            updateSupabaseStatusUI(false, shortLabel, friendlyMsg);
+            if (notifyOnError || error.code === '42501' || error.code === '42P01' || error.code === 'PGRST205') {
+                showToast(friendlyMsg, 'error');
+            }
         }
 
         async function initSupabaseConnection(autoPull = true, notifyOnError = false) {
             const cfg = getSavedSupabaseConfig();
             if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) {
+                supabaseTableStatus = {};
                 lastSupabaseErrorMsg = !window.supabase ? 'Library Supabase gagal dimuat. Periksa koneksi internet Anda.' : '';
                 updateSupabaseStatusUI(false);
                 return false;
@@ -3261,40 +4082,71 @@ with check (true);</pre>
 
             try {
                 supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
-                const { data, error } = await supabaseClient
+                const multiRes = await fetchAllNormalizedTables();
+
+                if (multiRes.firstFatalError) {
+                    handleSupabaseErrorResponse(multiRes.firstFatalError, notifyOnError);
+                    return false;
+                }
+
+                // Semua 11 tabel tersedia -> gunakan mode Multi-Tabel Penuh
+                if (multiRes.missingCount === 0) {
+                    supabaseSyncMode = 'multi_table';
+                    updateSupabaseStatusUI(true, 'Supabase 11 Tabel Aktif');
+
+                    const totalRemoteRows = Object.values(multiRes.dataMap)
+                        .reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+
+                    if (autoPull) {
+                        if (totalRemoteRows > 0) {
+                            const isDbInitialized = applyNormalizedTablesToState(multiRes.dataMap);
+                            refreshAllUI();
+                            if (!isDbInitialized) {
+                                await pushToSupabase(false);
+                            }
+                        } else {
+                            // Cek apakah ada data lama di rt02_ggp_store untuk dimigrasi otomatis ke 11 tabel
+                            const { data: legacyData } = await supabaseClient
+                                .from(SUPABASE_TABLE_NAME)
+                                .select('payload')
+                                .eq('id', SUPABASE_DOC_ID)
+                                .maybeSingle();
+                            if (legacyData && legacyData.payload && Object.keys(legacyData.payload).length > 0) {
+                                applyCloudPayload(legacyData.payload);
+                                refreshAllUI();
+                            }
+                            await pushToSupabase(false);
+                        }
+                        renderSupabaseTablesStatus();
+                    }
+                    return true;
+                }
+
+                // Fallback jika sebagian tabel belum ada: cek apakah rt02_ggp_store ada
+                const { data: legacyRow, error: legacyErr } = await supabaseClient
                     .from(SUPABASE_TABLE_NAME)
                     .select('id, payload, updated_at')
                     .eq('id', SUPABASE_DOC_ID)
                     .maybeSingle();
 
-                if (error) {
-                    let friendlyMsg = error.message || 'Gagal terhubung ke Supabase.';
-                    let shortLabel = 'Error Supabase';
-                    if (error.code === '42P01' || error.code === 'PGRST205') {
-                        shortLabel = 'Tabel Belum Dibuat';
-                        friendlyMsg = 'Tabel "rt02_ggp_store" belum ada. Salin Skrip SQL di bawah lalu jalankan di SQL Editor Supabase.';
-                    } else if (error.code === '42501') {
-                        shortLabel = 'Perlu Izin SQL Supabase';
-                        friendlyMsg = 'Tabel Supabase perlu izin GRANT & Policy RLS. Jalankan ulang Skrip SQL di bawah di SQL Editor Supabase.';
-                    } else if (/invalid api key|jwt|apikey/i.test(error.message || '')) {
-                        shortLabel = 'API Key Salah';
-                        friendlyMsg = 'Supabase Anon Public Key tidak valid. Salin ulang key dari Project Settings → API.';
-                    }
-                    updateSupabaseStatusUI(false, shortLabel, friendlyMsg);
-                    if (notifyOnError || error.code === '42501' || error.code === '42P01' || error.code === 'PGRST205') {
-                        showToast(friendlyMsg, 'error');
-                    }
+                if (legacyErr) {
+                    const errToShow = multiRes.missingCount === SUPABASE_TABLES_META.length
+                        ? legacyErr
+                        : { code: '42P01', message: `${multiRes.missingCount} dari ${SUPABASE_TABLES_META.length} tabel belum dibuat di Supabase.` };
+                    handleSupabaseErrorResponse(errToShow, notifyOnError);
                     return false;
                 }
 
-                updateSupabaseStatusUI(true, 'Supabase Cloud Aktif');
-
+                supabaseSyncMode = 'legacy_blob';
+                updateSupabaseStatusUI(true, 'Supabase (Mode Tunggal)');
+                if (notifyOnError && multiRes.missingCount > 0) {
+                    showToast(`Terhubung ke tabel lama, tetapi ${multiRes.missingCount} tabel terpisah belum dibuat. Jalankan Skrip SQL terbaru di modal Supabase.`, 'error');
+                }
                 if (autoPull) {
-                    if (data && data.payload && Object.keys(data.payload).length > 0) {
-                        applyCloudPayload(data.payload);
+                    if (legacyRow && legacyRow.payload && Object.keys(legacyRow.payload).length > 0) {
+                        applyCloudPayload(legacyRow.payload);
                         refreshAllUI();
                     } else {
-                        // Jika baris belum ada di Supabase, unggah data awal saat ini
                         await pushToSupabase(false);
                     }
                 }
@@ -3322,20 +4174,47 @@ with check (true);</pre>
             if (Array.isArray(payload.userAccounts) && payload.userAccounts.length > 0) userAccounts = payload.userAccounts;
             if (Array.isArray(payload.suratLogList)) suratLogList = payload.suratLogList;
 
-            // Simpan cache lokal tanpa memicu push balik
-            localStorage.setItem(STORAGE_WARGA_KEY, JSON.stringify(wargaList));
-            localStorage.setItem(STORAGE_RIWAYAT_WARGA_KEY, JSON.stringify(riwayatWargaList));
-            localStorage.setItem(STORAGE_TRX_KEY, JSON.stringify(transaksiList));
-            localStorage.setItem(STORAGE_TARIF_KEY, JSON.stringify(tarifList));
-            localStorage.setItem(STORAGE_PENGURUS_KEY, JSON.stringify(pengurusAktif));
-            localStorage.setItem(STORAGE_RIWAYAT_PENGURUS_KEY, JSON.stringify(riwayatPengurusList));
-            localStorage.setItem(STORAGE_PAW_PENGURUS_KEY, JSON.stringify(pawPengurusList));
-            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(userAccounts));
-            localStorage.setItem(STORAGE_SURAT_LOG_KEY, JSON.stringify(suratLogList));
+            persistLocalCacheOnly();
         }
 
         async function pushToSupabase(notify = true) {
             if (!supabaseClient) return;
+
+            if (supabaseSyncMode === 'multi_table') {
+                const entries = getTableSyncEntries();
+                const results = await Promise.all(
+                    entries.map(entry => syncSingleSupabaseTable(entry.name, entry.rows, entry.allowEmptyDelete))
+                );
+                const failedIdx = results.findIndex(r => !r.ok);
+                renderSupabaseTablesStatus();
+
+                // Simpan snapshot cadangan di rt02_ggp_store secara senyap jika tabelnya tersedia
+                const legacyPayload = {
+                    wargaList,
+                    riwayatWargaList,
+                    transaksiList,
+                    tarifList,
+                    pengurusAktif,
+                    riwayatPengurusList,
+                    pawPengurusList,
+                    userAccounts,
+                    suratLogList
+                };
+                supabaseClient.from(SUPABASE_TABLE_NAME).upsert({
+                    id: SUPABASE_DOC_ID,
+                    payload: legacyPayload,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'id' }).then(() => {}).catch(() => {});
+
+                if (failedIdx !== -1) {
+                    const failErr = results[failedIdx].error;
+                    if (notify) showToast(`Gagal sinkron tabel ${entries[failedIdx].name}: ${failErr?.message || 'Error'}`, 'error');
+                } else if (notify) {
+                    showToast('Seluruh 11 tabel database (pengguna, warga, kas, tarif, pengurus & surat) berhasil dikirim ke Supabase!');
+                }
+                return;
+            }
+
             const payload = {
                 wargaList,
                 riwayatWargaList,
@@ -3365,6 +4244,29 @@ with check (true);</pre>
 
         async function pullFromSupabase(notify = true) {
             if (!supabaseClient) return;
+
+            if (supabaseSyncMode === 'multi_table') {
+                const multiRes = await fetchAllNormalizedTables();
+                if (multiRes.firstFatalError) {
+                    if (notify) showToast(`Gagal menarik data Supabase: ${multiRes.firstFatalError.message}`, 'error');
+                    renderSupabaseTablesStatus();
+                    return;
+                }
+                const totalRows = Object.values(multiRes.dataMap)
+                    .reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+
+                if (totalRows > 0) {
+                    applyNormalizedTablesToState(multiRes.dataMap);
+                    refreshAllUI();
+                    renderSupabaseTablesStatus();
+                    if (notify) showToast('Seluruh 11 tabel terbaru berhasil ditarik dari Supabase!');
+                } else {
+                    renderSupabaseTablesStatus();
+                    if (notify) showToast('Semua tabel di Supabase masih kosong, klik Kirim Semua ke Cloud.', 'error');
+                }
+                return;
+            }
+
             const { data, error } = await supabaseClient
                 .from(SUPABASE_TABLE_NAME)
                 .select('payload')
@@ -3380,7 +4282,7 @@ with check (true);</pre>
                 refreshAllUI();
                 if (notify) showToast('Data terbaru berhasil ditarik dari Supabase Cloud!');
             } else if (notify) {
-                showToast('Data di Supabase masih kosong, silakan klik Kirim Data ke Cloud.', 'error');
+                showToast('Data di Supabase masih kosong, silakan klik Kirim Semua ke Cloud.', 'error');
             }
         }
 
@@ -3412,10 +4314,10 @@ with check (true);</pre>
             localStorage.setItem(STORAGE_SUPABASE_CFG_KEY, JSON.stringify({ url, anonKey }));
             lastSupabaseErrorMsg = '';
 
-            showToast('Menghubungkan ke Supabase...');
+            showToast('Menghubungkan seluruh tabel ke Supabase...');
             const ok = await initSupabaseConnection(true, true);
-            if (ok) {
-                showToast('Berhasil terhubung ke Supabase Cloud!');
+            if (ok && supabaseSyncMode === 'multi_table') {
+                showToast('Berhasil terhubung & sinkron semua 11 tabel di Supabase!');
             }
         }
 
@@ -3426,6 +4328,8 @@ with check (true);</pre>
                 localStorage.removeItem(STORAGE_SUPABASE_CFG_KEY);
             }
             supabaseClient = null;
+            supabaseSyncMode = 'none';
+            supabaseTableStatus = {};
             lastSupabaseErrorMsg = '';
             const urlInput = document.getElementById('sb-url-input');
             const keyInput = document.getElementById('sb-key-input');
@@ -3443,7 +4347,7 @@ with check (true);</pre>
             temp.select();
             document.execCommand('copy');
             document.body.removeChild(temp);
-            showToast('Skrip SQL Supabase berhasil disalin ke clipboard!');
+            showToast('Skrip SQL Lengkap Semua Tabel berhasil disalin ke clipboard!');
         }
 
         // ==========================================
@@ -3485,12 +4389,25 @@ with check (true);</pre>
             }
         }
 
-        function handleLogin(e) {
+        async function handleLogin(e) {
             e.preventDefault();
             const username = document.getElementById('login-username').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value;
             const errorBox = document.getElementById('login-error-box');
             const errorText = document.getElementById('login-error-text');
+
+            // Sinkronkan tabel pengguna terbaru dari Supabase sebelum validasi login
+            if (isSupabaseConnected && supabaseClient && supabaseSyncMode === 'multi_table') {
+                try {
+                    const { data: latestUsers, error } = await supabaseClient.from('pengguna').select('*');
+                    if (!error && Array.isArray(latestUsers) && latestUsers.length > 0) {
+                        userAccounts = latestUsers.map(mapUserFromDb);
+                        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(userAccounts));
+                    }
+                } catch (err) {
+                    console.warn('Skip live user refresh during login:', err);
+                }
+            }
 
             const matchedUser = userAccounts.find(
                 u => u.username.toLowerCase() === username && u.password === password
@@ -3745,6 +4662,7 @@ with check (true);</pre>
             renderUsersTable();
             syncKetuaToSurat();
             populateSuratWargaDropdown();
+            renderSuratLogList();
         }
 
         // ==========================================
@@ -4426,12 +5344,12 @@ with check (true);</pre>
                 return `
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3.5 px-4 font-semibold text-slate-900">
-                            ${u.fullname}
+                            ${escapeHTML(u.fullname)}
                             ${isSelf ? '<span class="ml-1.5 px-2 py-0.5 text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200 rounded-md">Sedang Aktif</span>' : ''}
                         </td>
-                        <td class="py-3.5 px-4 font-mono text-xs text-slate-600">${u.username}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-slate-600">${escapeHTML(u.username)}</td>
                         <td class="py-3.5 px-4">
-                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold border ${badgeClass}">${u.role}</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold border ${badgeClass}">${escapeHTML(u.role)}</span>
                         </td>
                         <td class="py-3.5 px-4 max-w-md">${permBadges || '<span class="text-xs text-slate-400">Tidak ada akses</span>'}</td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
@@ -5399,11 +6317,16 @@ with check (true);</pre>
             const namaKetua = getKetuaRTAktifName();
             const inputKetua = document.getElementById('surat-ketua');
             const prevKetua = document.getElementById('prev-ketua');
+            const prevKetuaRw = document.getElementById('prev-ketua-rw');
             if (inputKetua) {
                 inputKetua.value = namaKetua;
             }
             if (prevKetua) {
                 prevKetua.textContent = namaKetua;
+            }
+            if (prevKetuaRw) {
+                const rwKetua = pengurusAktif?.rw?.ketua ? pengurusAktif.rw.ketua.trim() : '';
+                prevKetuaRw.textContent = rwKetua ? `( ${rwKetua} )` : '( ........................................... )';
             }
         }
 
@@ -5663,18 +6586,124 @@ with check (true);</pre>
             }
         }
 
+        function renderWargaPreviewCard(previewEl, w) {
+            if (!previewEl) return;
+            if (!w) {
+                previewEl.classList.add('hidden');
+                previewEl.innerHTML = '';
+                return;
+            }
+            previewEl.classList.remove('hidden');
+            previewEl.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800 block">Data Warga Terhubung</span>
+                        <p class="font-bold text-slate-900 mt-0.5">${escapeHTML(w.nama)}</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5 tabular-nums">${escapeHTML(w.blok)} No. ${escapeHTML(w.nomor)} · Status: <strong>${escapeHTML(w.status)}</strong> · ${escapeHTML(w.statusKK || '-')}</p>
+                        ${w.hp ? `<p class="text-[11px] text-slate-600 font-mono">HP/WA: ${escapeHTML(w.hp)}</p>` : ''}
+                    </div>
+                    <span class="px-2 py-0.5 rounded bg-white border border-teal-200 text-[10px] font-semibold text-teal-800 shrink-0">${escapeHTML(w.iuran || 'Belum')}</span>
+                </div>
+            `;
+        }
+
+        function findMatchingWargaForPerson(nama, alamat) {
+            const normNama = (nama || '').trim().toLowerCase();
+            const normAlamat = (alamat || '').trim().toLowerCase();
+            return wargaList.find(w => {
+                const wAlamat = `${w.blok} No. ${w.nomor}`.toLowerCase();
+                return (normNama && (w.nama || '').trim().toLowerCase() === normNama) || (normAlamat && wAlamat === normAlamat);
+            }) || null;
+        }
+
+        function filterWargaAutocomplete(mode, showAllIfEmpty = false) {
+            const searchEl = document.getElementById(`${mode}-warga-search`);
+            const resultsEl = document.getElementById(`${mode}-warga-results`);
+            if (!searchEl || !resultsEl) return;
+
+            const q = searchEl.value.trim().toLowerCase();
+            const pool = wargaList
+                .filter(w => mode === 'paw' ? w.status !== 'Rumah Kosong' : true)
+                .sort((a, b) => a.blok.localeCompare(b.blok) || a.nomor.localeCompare(b.nomor));
+
+            const matches = q
+                ? pool.filter(w => {
+                    const combined = `${w.nama} ${w.blok} ${w.nomor} ${w.blok} no. ${w.nomor} ${w.blok} ${w.nomor} ${w.hp || ''} ${w.status}`.toLowerCase();
+                    return combined.includes(q);
+                })
+                : (showAllIfEmpty ? pool : []);
+
+            if (matches.length === 0) {
+                if (q) {
+                    resultsEl.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">Tidak ditemukan warga dengan kata kunci "${escapeHTML(searchEl.value)}". Anda tetap bisa mengetik manual di form bawah.</div>`;
+                    resultsEl.classList.remove('hidden');
+                } else {
+                    resultsEl.classList.add('hidden');
+                }
+                return;
+            }
+
+            resultsEl.innerHTML = matches.slice(0, 12).map(w => `
+                <button type="button" onclick="pickWargaFromAutocomplete('${mode}', '${w.id}')" class="w-full text-left px-3.5 py-2.5 hover:bg-teal-50/70 transition flex items-center justify-between gap-2 cursor-pointer">
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHTML(w.nama)}</p>
+                        <p class="text-[11px] text-slate-600 truncate tabular-nums">${escapeHTML(w.blok)} No. ${escapeHTML(w.nomor)} · ${escapeHTML(w.statusKK || '-')}${w.hp ? ` · ${escapeHTML(w.hp)}` : ''}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold shrink-0 ${w.status === 'Tetap' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : w.status === 'Kontrak' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-600'}">${escapeHTML(w.status)}</span>
+                </button>
+            `).join('');
+            resultsEl.classList.remove('hidden');
+        }
+
+        function pickWargaFromAutocomplete(mode, wargaId) {
+            const w = wargaList.find(item => item.id === wargaId);
+            if (!w) return;
+            const searchEl = document.getElementById(`${mode}-warga-search`);
+            const resultsEl = document.getElementById(`${mode}-warga-results`);
+            const previewEl = document.getElementById(`${mode}-warga-preview`);
+
+            if (searchEl) searchEl.value = `${w.blok} No. ${w.nomor} - ${w.nama}`;
+            if (resultsEl) resultsEl.classList.add('hidden');
+            renderWargaPreviewCard(previewEl, w);
+
+            if (mode === 'pengurus') {
+                document.getElementById('pengurus-nama').value = w.nama;
+                document.getElementById('pengurus-alamat').value = `${w.blok} No. ${w.nomor}`;
+                document.getElementById('pengurus-hp').value = w.hp || '';
+            } else if (mode === 'paw') {
+                document.getElementById('paw-pengganti-nama').value = w.nama;
+                document.getElementById('paw-pengganti-alamat').value = `${w.blok} No. ${w.nomor}`;
+                document.getElementById('paw-pengganti-hp').value = w.hp || '';
+            } else if (mode === 'rw') {
+                document.getElementById('rw-ketua').value = w.nama;
+                if (w.hp) document.getElementById('rw-hp').value = w.hp;
+                document.getElementById('rw-alamat').value = `Perumahan Graha Gilang Purnama ${w.blok} No. ${w.nomor}`;
+            }
+        }
+
+        function clearWargaAutocomplete(mode) {
+            const searchEl = document.getElementById(`${mode}-warga-search`);
+            const resultsEl = document.getElementById(`${mode}-warga-results`);
+            const previewEl = document.getElementById(`${mode}-warga-preview`);
+            if (searchEl) {
+                searchEl.value = '';
+                searchEl.focus();
+            }
+            if (resultsEl) resultsEl.classList.add('hidden');
+            renderWargaPreviewCard(previewEl, null);
+            filterWargaAutocomplete(mode, true);
+        }
+
         function openPengurusModal(editId = null) {
             const modal = document.getElementById('modal-pengurus');
             if (!modal) return;
             document.getElementById('form-pengurus').reset();
             document.getElementById('pengurus-edit-id').value = editId || '';
             const gantiBox = document.getElementById('edit-pengurus-ganti-box');
-
-            const picker = document.getElementById('pengurus-warga-picker');
-            if (picker) {
-                picker.innerHTML = `<option value="">-- Ketik Manual atau Pilih Warga --</option>` +
-                    wargaList.map(w => `<option value="${w.id}">${w.blok} No. ${w.nomor} - ${w.nama}</option>`).join('');
-            }
+            const searchEl = document.getElementById('pengurus-warga-search');
+            const resultsEl = document.getElementById('pengurus-warga-results');
+            const previewEl = document.getElementById('pengurus-warga-preview');
+            if (resultsEl) resultsEl.classList.add('hidden');
 
             if (editId) {
                 const p = pengurusAktif.anggota.find(item => item.id === editId);
@@ -5686,10 +6715,16 @@ with check (true);</pre>
                     document.getElementById('pengurus-hp').value = p.hp || '';
                     document.getElementById('pengurus-tugas').value = p.tugas || '';
                     if (gantiBox) gantiBox.classList.remove('hidden');
+
+                    const matchedWarga = findMatchingWargaForPerson(p.nama, p.alamat);
+                    if (searchEl) searchEl.value = matchedWarga ? `${matchedWarga.blok} No. ${matchedWarga.nomor} - ${matchedWarga.nama}` : '';
+                    renderWargaPreviewCard(previewEl, matchedWarga);
                 }
             } else {
                 document.getElementById('modal-pengurus-title').textContent = 'Tambah Pengurus RT 02';
                 if (gantiBox) gantiBox.classList.add('hidden');
+                if (searchEl) searchEl.value = '';
+                renderWargaPreviewCard(previewEl, null);
             }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -5705,19 +6740,12 @@ with check (true);</pre>
 
         function closePengurusModal() {
             const modal = document.getElementById('modal-pengurus');
+            const resultsEl = document.getElementById('pengurus-warga-results');
+            if (resultsEl) resultsEl.classList.add('hidden');
             if (modal) {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
             }
-        }
-
-        function onPickWargaForPengurus() {
-            const id = document.getElementById('pengurus-warga-picker')?.value;
-            const w = wargaList.find(item => item.id === id);
-            if (!w) return;
-            document.getElementById('pengurus-nama').value = w.nama;
-            document.getElementById('pengurus-alamat').value = `${w.blok} No. ${w.nomor}`;
-            document.getElementById('pengurus-hp').value = w.hp || '';
         }
 
         function savePengurus(e) {
@@ -5783,14 +6811,12 @@ with check (true);</pre>
             document.getElementById('paw-tanggal').value = new Date().toISOString().split('T')[0];
             document.getElementById('paw-has-pengganti').checked = true;
 
-            const picker = document.getElementById('paw-warga-picker');
-            if (picker) {
-                picker.innerHTML = `<option value="">-- Ketik Manual atau Pilih Warga --</option>` +
-                    wargaList
-                        .filter(w => w.status !== 'Rumah Kosong')
-                        .map(w => `<option value="${w.id}">${w.blok} No. ${w.nomor} - ${w.nama}</option>`)
-                        .join('');
-            }
+            const searchEl = document.getElementById('paw-warga-search');
+            const resultsEl = document.getElementById('paw-warga-results');
+            const previewEl = document.getElementById('paw-warga-preview');
+            if (searchEl) searchEl.value = '';
+            if (resultsEl) resultsEl.classList.add('hidden');
+            renderWargaPreviewCard(previewEl, null);
 
             togglePawPenggantiFields();
             modal.classList.remove('hidden');
@@ -5799,6 +6825,8 @@ with check (true);</pre>
 
         function closePengurusBerhentiModal() {
             const modal = document.getElementById('modal-pengurus-berhenti');
+            const resultsEl = document.getElementById('paw-warga-results');
+            if (resultsEl) resultsEl.classList.add('hidden');
             if (modal) {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
@@ -5813,15 +6841,6 @@ with check (true);</pre>
             if (fieldsBox) fieldsBox.classList.toggle('hidden', !hasPengganti);
             if (namaInput) namaInput.required = !!hasPengganti;
             if (alamatInput) alamatInput.required = !!hasPengganti;
-        }
-
-        function onPickWargaForPaw() {
-            const id = document.getElementById('paw-warga-picker')?.value;
-            const w = wargaList.find(item => item.id === id);
-            if (!w) return;
-            document.getElementById('paw-pengganti-nama').value = w.nama;
-            document.getElementById('paw-pengganti-alamat').value = `${w.blok} No. ${w.nomor}`;
-            document.getElementById('paw-pengganti-hp').value = w.hp || '';
         }
 
         function submitPengurusBerhenti(e) {
@@ -5924,12 +6943,23 @@ with check (true);</pre>
             document.getElementById('rw-bendahara').value = rw.bendahara || '';
             document.getElementById('rw-hp').value = rw.hpKetua || '';
             document.getElementById('rw-alamat').value = rw.alamatSekretariat || '';
+
+            const searchEl = document.getElementById('rw-warga-search');
+            const resultsEl = document.getElementById('rw-warga-results');
+            const previewEl = document.getElementById('rw-warga-preview');
+            if (resultsEl) resultsEl.classList.add('hidden');
+            const matchedWarga = findMatchingWargaForPerson(rw.ketua, rw.alamatSekretariat);
+            if (searchEl) searchEl.value = matchedWarga ? `${matchedWarga.blok} No. ${matchedWarga.nomor} - ${matchedWarga.nama}` : '';
+            renderWargaPreviewCard(previewEl, matchedWarga);
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
         function closePengurusRwModal() {
             const modal = document.getElementById('modal-pengurus-rw');
+            const resultsEl = document.getElementById('rw-warga-results');
+            if (resultsEl) resultsEl.classList.add('hidden');
             if (modal) {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
@@ -6813,28 +7843,175 @@ with check (true);</pre>
 
         function renderSuratLogList() {
             const listEl = document.getElementById('surat-log-list');
-            if (!listEl) return;
+            if (listEl) {
+                if (suratLogList.length === 0) {
+                    listEl.innerHTML = `<p class="text-slate-400 text-[11px] italic py-1">Belum ada riwayat surat yang dicetak/disimpan.</p>`;
+                } else {
+                    listEl.innerHTML = suratLogList.slice(0, 5).map(log => `
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-mono font-bold text-teal-800 truncate">${escapeHTML(log.nomor)}</p>
+                                <p class="text-[11px] text-slate-600 truncate">${escapeHTML(log.namaWarga)} · ${escapeHTML(log.tanggal)}</p>
+                            </div>
+                            <button type="button" onclick="loadSuratFromLog('${log.id}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-teal-50 text-teal-700 border border-slate-200 text-[10px] font-semibold shrink-0 cursor-pointer">Muat</button>
+                        </div>
+                    `).join('');
+                }
+            }
+            renderSuratRiwayatTable();
+        }
 
-            if (suratLogList.length === 0) {
-                listEl.innerHTML = `<p class="text-slate-400 text-[11px] italic py-1">Belum ada riwayat surat yang dicetak/disimpan.</p>`;
+        function renderSuratRiwayatTable() {
+            const tbody = document.getElementById('surat-riwayat-table-body');
+            const badge = document.getElementById('surat-riwayat-total-badge');
+            const tahunSelect = document.getElementById('surat-riwayat-tahun');
+            const searchQuery = (document.getElementById('surat-riwayat-search')?.value || '').trim().toLowerCase();
+
+            if (tahunSelect) {
+                const prevTahun = tahunSelect.value || 'SEMUA';
+                const years = [...new Set(suratLogList.map(s => String(s.tahun || new Date().getFullYear())))].sort((a, b) => b.localeCompare(a));
+                tahunSelect.innerHTML = `<option value="SEMUA">Semua Tahun (${suratLogList.length})</option>` +
+                    years.map(y => `<option value="${escapeHTML(y)}">Tahun ${escapeHTML(y)}</option>`).join('');
+                if (prevTahun === 'SEMUA' || years.includes(prevTahun)) {
+                    tahunSelect.value = prevTahun;
+                }
+            }
+
+            const selectedTahun = tahunSelect?.value || 'SEMUA';
+            const filtered = suratLogList.filter(log => {
+                if (selectedTahun !== 'SEMUA' && String(log.tahun) !== String(selectedTahun)) return false;
+                if (!searchQuery) return true;
+                const hay = `${log.nomor || ''} ${log.namaWarga || ''} ${log.alamat || ''} ${log.nik || ''} ${log.keperluan || ''} ${log.tanggal || ''}`.toLowerCase();
+                return hay.includes(searchQuery);
+            });
+
+            if (badge) {
+                badge.textContent = `${filtered.length} Surat`;
+            }
+
+            if (!tbody) return;
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 px-4 text-center text-xs text-slate-400">
+                            ${suratLogList.length === 0
+                                ? 'Belum ada riwayat pengurusan surat pengantar. Klik "Simpan & No. Berikutnya" atau "Cetak / Simpan PDF" untuk mencatat surat.'
+                                : 'Tidak ada riwayat surat yang cocok dengan pencarian Anda.'}
+                        </td>
+                    </tr>
+                `;
                 return;
             }
 
-            listEl.innerHTML = suratLogList.slice(0, 10).map(log => `
-                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="font-mono font-bold text-teal-800 truncate">${log.nomor}</p>
-                        <p class="text-[11px] text-slate-600 truncate">${log.namaWarga} · ${log.tanggal}</p>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold shrink-0">Tercatat</span>
-                </div>
+            tbody.innerHTML = filtered.map(log => `
+                <tr class="hover:bg-slate-50/70 transition">
+                    <td class="py-3 px-3.5 text-xs text-slate-600 whitespace-nowrap align-top tabular-nums">${escapeHTML(log.tanggal || '-')}</td>
+                    <td class="py-3 px-3.5 align-top">
+                        <span class="font-mono font-bold text-teal-800 text-xs whitespace-nowrap">${escapeHTML(log.nomor || '-')}</span>
+                        ${log.ketua ? `<span class="block text-[11px] text-slate-400 mt-0.5 truncate max-w-[180px]">TTD: ${escapeHTML(log.ketua)}</span>` : ''}
+                    </td>
+                    <td class="py-3 px-3.5 align-top">
+                        <p class="font-bold text-slate-900">${escapeHTML(log.namaWarga || '-')}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(log.alamat || 'RT 02 / RW 10')}${log.nik ? ` · NIK: <span class="font-mono">${escapeHTML(log.nik)}</span>` : ''}</p>
+                    </td>
+                    <td class="py-3 px-3.5 text-xs text-slate-700 align-top min-w-[200px] max-w-md">${escapeHTML(log.keperluan || '-')}</td>
+                    <td class="py-3 px-3.5 text-right whitespace-nowrap align-top">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button type="button" onclick="loadSuratFromLog('${log.id}')" class="px-2.5 py-1 rounded-md bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold cursor-pointer" title="Muat kembali ke pratinjau untuk dicetak ulang">
+                                <i class="fa-solid fa-print mr-1 text-[10px]"></i>Cetak Ulang
+                            </button>
+                            <button type="button" onclick="deleteSuratLog('${log.id}')" class="p-1.5 rounded-md text-rose-600 hover:bg-rose-50 cursor-pointer" title="Hapus Riwayat Surat">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
             `).join('');
         }
 
+        function loadSuratFromLog(id) {
+            const log = suratLogList.find(item => item.id === id);
+            if (!log) return;
+
+            const select = document.getElementById('surat-warga-select');
+            if (select && log.wargaId && [...select.options].some(opt => opt.value === log.wargaId)) {
+                select.value = log.wargaId;
+                onSelectWargaSurat();
+            } else {
+                const prevNama = document.getElementById('prev-nama');
+                const prevStatus = document.getElementById('prev-status');
+                const prevAlamat = document.getElementById('prev-alamat');
+                if (prevNama) prevNama.textContent = log.namaWarga || '-';
+                if (prevStatus && log.statusWarga) prevStatus.textContent = log.statusWarga;
+                if (prevAlamat && log.alamat) prevAlamat.textContent = log.alamat;
+            }
+
+            if (log.nomor) document.getElementById('surat-nomor').value = log.nomor;
+            if (log.nik) document.getElementById('surat-nik').value = log.nik;
+            if (log.ttl) document.getElementById('surat-ttl').value = log.ttl;
+            if (log.pekerjaan) document.getElementById('surat-pekerjaan').value = log.pekerjaan;
+            if (log.keperluan) document.getElementById('surat-keperluan').value = log.keperluan;
+            if (log.ketua) document.getElementById('surat-ketua').value = log.ketua;
+
+            updateSuratPreview();
+            document.getElementById('printable-surat')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            showToast(`Surat ${log.nomor} dimuat ke pratinjau. Siap dicetak ulang.`);
+        }
+
+        function deleteSuratLog(id) {
+            const log = suratLogList.find(item => item.id === id);
+            openConfirmModal(
+                'Hapus Riwayat Surat?',
+                `Catatan surat ${log ? log.nomor : ''} atas nama ${log ? log.namaWarga : 'warga'} akan dihapus dari riwayat.`,
+                () => {
+                    suratLogList = suratLogList.filter(item => item.id !== id);
+                    saveDataToStorage();
+                    renderSuratLogList();
+                    showToast('Riwayat surat pengantar berhasil dihapus.');
+                }
+            );
+        }
+
+        function exportSuratLogCSV() {
+            if (suratLogList.length === 0) {
+                showToast('Belum ada data riwayat surat untuk diekspor.', 'error');
+                return;
+            }
+            const headers = ['Tanggal', 'Nomor Surat', 'Nama Pemohon', 'Alamat', 'NIK', 'Keperluan', 'Ketua RT'];
+            const rows = suratLogList.map(s => [
+                s.tanggal || '',
+                s.nomor || '',
+                s.namaWarga || '',
+                s.alamat || '',
+                s.nik || '',
+                s.keperluan || '',
+                s.ketua || ''
+            ]);
+            const csv = [headers, ...rows]
+                .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `riwayat-surat-rt02-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Riwayat surat pengantar berhasil diekspor ke CSV.');
+        }
+
         function simpanLogSuratDanNextNomor(silentToast = false) {
+            const select = document.getElementById('surat-warga-select');
+            const wargaId = select?.value || '';
             const nomor = document.getElementById('surat-nomor')?.value.trim() || '';
             const namaWarga = document.getElementById('prev-nama')?.textContent || '-';
+            const alamat = document.getElementById('prev-alamat')?.textContent || 'RT 02 / RW 10';
+            const statusWarga = document.getElementById('prev-status')?.textContent || '';
+            const nik = document.getElementById('surat-nik')?.value.trim() || '';
+            const ttl = document.getElementById('surat-ttl')?.value.trim() || '';
+            const pekerjaan = document.getElementById('surat-pekerjaan')?.value.trim() || '';
             const keperluan = document.getElementById('surat-keperluan')?.value.trim() || '-';
+            const ketua = document.getElementById('surat-ketua')?.value.trim() || '';
             const now = new Date();
             const tahun = now.getFullYear();
             const tanggalStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -6843,25 +8020,38 @@ with check (true);</pre>
             const matchUrut = nomor.match(/^(\d+)/);
             const urutNum = matchUrut ? parseInt(matchUrut[1], 10) : (suratLogList.length + 1);
 
-            // Hindari duplikasi nomor yang persis sama
-            const alreadyExists = suratLogList.some(s => s.nomor === nomor);
-            if (!alreadyExists && nomor) {
-                suratLogList.unshift({
-                    id: 'srt_' + Date.now(),
-                    nomor,
-                    urut: urutNum,
-                    tahun,
-                    namaWarga,
-                    keperluan,
-                    tanggal: tanggalStr
-                });
+            const entry = {
+                id: 'srt_' + Date.now(),
+                nomor,
+                urut: urutNum,
+                tahun,
+                wargaId,
+                namaWarga,
+                alamat,
+                statusWarga,
+                nik,
+                ttl,
+                pekerjaan,
+                keperluan,
+                ketua,
+                tanggal: tanggalStr,
+                createdAt: now.toISOString()
+            };
+
+            const existingIdx = suratLogList.findIndex(s => s.nomor === nomor);
+            if (nomor) {
+                if (existingIdx === -1) {
+                    suratLogList.unshift(entry);
+                } else {
+                    suratLogList[existingIdx] = { ...suratLogList[existingIdx], ...entry, id: suratLogList[existingIdx].id };
+                }
                 saveDataToStorage();
             }
 
             renderSuratLogList();
             const nextNo = generateNextNomorSurat(false);
             if (!silentToast) {
-                showToast(`Surat ${nomor} tersimpan! Nomor berikutnya siap: ${nextNo}`);
+                showToast(`Surat ${nomor} tersimpan ke riwayat! Nomor berikutnya: ${nextNo}`);
             }
         }
 
@@ -7246,6 +8436,17 @@ with check (true);</pre>
                 toast.style.opacity = '0';
             }, 3200);
         }
+
+        // Outside click closes warga autocomplete dropdowns
+        document.addEventListener('click', (e) => {
+            ['pengurus', 'rw', 'paw'].forEach((mode) => {
+                const box = document.getElementById(`${mode}-warga-picker-box`);
+                const results = document.getElementById(`${mode}-warga-results`);
+                if (box && results && !box.contains(e.target)) {
+                    results.classList.add('hidden');
+                }
+            });
+        });
 
         // Escape Key Handler for Modals & Mobile Sidebar Drawer
         document.addEventListener('keydown', (e) => {
