@@ -2529,6 +2529,7 @@ alter table public.rt02_ggp_store enable row level security;
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on table public.rt02_ggp_store to anon, authenticated;
 
+drop policy if exists "Allow public read write rt02" on public.rt02_ggp_store;
 create policy "Allow public read write rt02"
 on public.rt02_ggp_store
 for all
@@ -2730,11 +2731,12 @@ with check (true);</pre>
         const SUPABASE_DOC_ID = 'main_state_rt02_rw10';
 
         // Opsional: Isi langsung kredensial Supabase di bawah ini jika ingin otomatis terhubung tanpa input manual saat deploy ke Vercel
-        const PRESET_SUPABASE_URL = 'https://fjmllrgaouanzkzdoyuh.supabase.co';
-        const PRESET_SUPABASE_ANON_KEY = 'sb_publishable_SAXrarOgBg8L1d4u5HwSlw_fRvDOIUc';
+        const PRESET_SUPABASE_URL = '';
+        const PRESET_SUPABASE_ANON_KEY = '';
 
         let supabaseClient = null;
         let isSupabaseConnected = false;
+        let lastSupabaseErrorMsg = '';
         let supabaseSyncTimer = null;
         const ROLE_DEFAULT_PERMISSIONS = {
             'Admin Utama': ['dashboard', 'warga', 'iuran', 'keuangan', 'pengurus', 'laporan', 'surat', 'users'],
@@ -3027,17 +3029,29 @@ with check (true);</pre>
         }
 
         function getSavedSupabaseConfig() {
+            const raw = localStorage.getItem(STORAGE_SUPABASE_CFG_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.disabled) return null;
+                    if (parsed && parsed.url && parsed.anonKey) {
+                        return { url: normalizeSupabaseUrl(parsed.url), anonKey: String(parsed.anonKey).trim() };
+                    }
+                } catch (e) {
+                    console.warn('Invalid saved Supabase config in localStorage');
+                }
+            }
             if (PRESET_SUPABASE_URL && PRESET_SUPABASE_ANON_KEY) {
                 return { url: normalizeSupabaseUrl(PRESET_SUPABASE_URL), anonKey: PRESET_SUPABASE_ANON_KEY.trim() };
             }
-            const raw = localStorage.getItem(STORAGE_SUPABASE_CFG_KEY);
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            return { url: normalizeSupabaseUrl(parsed.url), anonKey: (parsed.anonKey || '').trim() };
+            return null;
         }
 
-        function updateSupabaseStatusUI(connected, labelText = '') {
+        function updateSupabaseStatusUI(connected, labelText = '', errorDetail = '') {
             isSupabaseConnected = connected;
+            if (connected) lastSupabaseErrorMsg = '';
+            else if (errorDetail) lastSupabaseErrorMsg = errorDetail;
+
             const dotEl = document.getElementById('supabase-status-dot');
             const textEl = document.getElementById('supabase-status-text');
             const bannerMsg = document.getElementById('sb-banner-msg');
@@ -3053,19 +3067,36 @@ with check (true);</pre>
                 if (btnPush) btnPush.classList.remove('hidden');
                 if (btnDisc) btnDisc.classList.remove('hidden');
             } else {
-                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+                const cfg = getSavedSupabaseConfig();
+                if (dotEl) dotEl.className = `w-2 h-2 rounded-full ${lastSupabaseErrorMsg ? 'bg-rose-400' : 'bg-amber-400'} shrink-0`;
                 if (textEl) textEl.textContent = labelText || 'Lokal (Hubungkan Cloud)';
-                if (bannerMsg) bannerMsg.innerHTML = `<i class="fa-solid fa-circle-info text-teal-700 mr-1"></i> Saat ini menggunakan penyimpanan lokal browser. Masukkan kredensial Supabase untuk aktifkan Cloud Sync.`;
+                if (bannerMsg) {
+                    if (lastSupabaseErrorMsg) {
+                        bannerMsg.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1"></i> <strong class="text-rose-700">Koneksi Gagal:</strong> <span id="sb-error-text"></span>';
+                        const errSpan = document.getElementById('sb-error-text');
+                        if (errSpan) errSpan.textContent = lastSupabaseErrorMsg;
+                    } else {
+                        bannerMsg.innerHTML = `<i class="fa-solid fa-circle-info text-teal-700 mr-1"></i> Saat ini menggunakan penyimpanan lokal browser. Masukkan kredensial Supabase untuk aktifkan Cloud Sync.`;
+                    }
+                }
                 if (btnPull) btnPull.classList.add('hidden');
                 if (btnPush) btnPush.classList.add('hidden');
-                if (btnDisc) btnDisc.classList.add('hidden');
+                if (btnDisc) btnDisc.classList.toggle('hidden', !cfg);
             }
         }
 
-        async function initSupabaseConnection(autoPull = true) {
+        async function initSupabaseConnection(autoPull = true, notifyOnError = false) {
             const cfg = getSavedSupabaseConfig();
             if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) {
+                lastSupabaseErrorMsg = !window.supabase ? 'Library Supabase gagal dimuat. Periksa koneksi internet Anda.' : '';
                 updateSupabaseStatusUI(false);
+                return false;
+            }
+
+            if (!/^https:\/\/[a-z0-9.-]+/i.test(cfg.url)) {
+                const msg = 'Format Supabase Project URL harus diawali https:// (contoh: https://xxxx.supabase.co).';
+                updateSupabaseStatusUI(false, 'URL Tidak Valid', msg);
+                if (notifyOnError) showToast(msg, 'error');
                 return false;
             }
 
@@ -3078,11 +3109,21 @@ with check (true);</pre>
                     .maybeSingle();
 
                 if (error) {
-                    updateSupabaseStatusUI(false, 'Perlu Izin SQL Supabase');
-                    if (error.code === '42501') {
-                        showToast('Tabel Supabase perlu izin GRANT SQL (jalankan skrip SQL di menu Koneksi Supabase).', 'error');
-                    } else {
-                        showToast(`Gagal terhubung ke Supabase: ${error.message}`, 'error');
+                    let friendlyMsg = error.message || 'Gagal terhubung ke Supabase.';
+                    let shortLabel = 'Error Supabase';
+                    if (error.code === '42P01' || error.code === 'PGRST205') {
+                        shortLabel = 'Tabel Belum Dibuat';
+                        friendlyMsg = 'Tabel "rt02_ggp_store" belum ada. Salin Skrip SQL di bawah lalu jalankan di SQL Editor Supabase.';
+                    } else if (error.code === '42501') {
+                        shortLabel = 'Perlu Izin SQL Supabase';
+                        friendlyMsg = 'Tabel Supabase perlu izin GRANT & Policy RLS. Jalankan ulang Skrip SQL di bawah di SQL Editor Supabase.';
+                    } else if (/invalid api key|jwt|apikey/i.test(error.message || '')) {
+                        shortLabel = 'API Key Salah';
+                        friendlyMsg = 'Supabase Anon Public Key tidak valid. Salin ulang key dari Project Settings → API.';
+                    }
+                    updateSupabaseStatusUI(false, shortLabel, friendlyMsg);
+                    if (notifyOnError || error.code === '42501' || error.code === '42P01' || error.code === 'PGRST205') {
+                        showToast(friendlyMsg, 'error');
                     }
                     return false;
                 }
@@ -3101,7 +3142,9 @@ with check (true);</pre>
                 return true;
             } catch (err) {
                 console.error('Supabase init exception:', err);
-                updateSupabaseStatusUI(false, 'Error Koneksi');
+                const netMsg = 'Tidak bisa menjangkau server Supabase. Cek ulang Project URL, internet, atau pastikan project di dashboard Supabase tidak sedang Paused.';
+                updateSupabaseStatusUI(false, 'Error Koneksi', netMsg);
+                if (notifyOnError) showToast(netMsg, 'error');
                 return false;
             }
         }
@@ -3183,10 +3226,10 @@ with check (true);</pre>
             const modal = document.getElementById('modal-supabase');
             if (!modal) return;
             const cfg = getSavedSupabaseConfig();
-            if (cfg) {
-                document.getElementById('sb-url-input').value = cfg.url || '';
-                document.getElementById('sb-key-input').value = cfg.anonKey || '';
-            }
+            const urlInput = document.getElementById('sb-url-input');
+            const keyInput = document.getElementById('sb-key-input');
+            if (urlInput) urlInput.value = cfg ? (cfg.url || '') : '';
+            if (keyInput) keyInput.value = cfg ? (cfg.anonKey || '') : '';
             updateSupabaseStatusUI(isSupabaseConnected);
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -3205,17 +3248,27 @@ with check (true);</pre>
             const url = normalizeSupabaseUrl(document.getElementById('sb-url-input').value);
             const anonKey = document.getElementById('sb-key-input').value.trim();
             localStorage.setItem(STORAGE_SUPABASE_CFG_KEY, JSON.stringify({ url, anonKey }));
+            lastSupabaseErrorMsg = '';
 
             showToast('Menghubungkan ke Supabase...');
-            const ok = await initSupabaseConnection(true);
+            const ok = await initSupabaseConnection(true, true);
             if (ok) {
                 showToast('Berhasil terhubung ke Supabase Cloud!');
             }
         }
 
         function disconnectSupabase() {
-            localStorage.removeItem(STORAGE_SUPABASE_CFG_KEY);
+            if (PRESET_SUPABASE_URL && PRESET_SUPABASE_ANON_KEY) {
+                localStorage.setItem(STORAGE_SUPABASE_CFG_KEY, JSON.stringify({ disabled: true }));
+            } else {
+                localStorage.removeItem(STORAGE_SUPABASE_CFG_KEY);
+            }
             supabaseClient = null;
+            lastSupabaseErrorMsg = '';
+            const urlInput = document.getElementById('sb-url-input');
+            const keyInput = document.getElementById('sb-key-input');
+            if (urlInput) urlInput.value = '';
+            if (keyInput) keyInput.value = '';
             updateSupabaseStatusUI(false);
             showToast('Koneksi Supabase Cloud diputus. Kembali ke mode lokal.');
         }
